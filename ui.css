@@ -15,3 +15,12 @@ button:focus-visible,select:focus-visible{outline:3px solid #ef9456}
 @media(max-width:900px){#stats{font-size:11px}#tools button{min-width:42px}#mini{bottom:182px}}
 @media(max-height:520px){#mini{display:none}aside{bottom:82px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+body.cinema > :not(canvas:first-of-type){display:none!important}
+#tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);padding:6px 0}
+#tabs button{border:0}
+#records{padding-top:10px}
+#records button{font-size:13px}
+#council{width:min(670px,95vw)}
+#records small{display:inline-block;margin-left:6px}
+#records input{max-width:95%}
+@media(max-width:600px){#tabs button{font-size:12px}#records{font-size:13px}}

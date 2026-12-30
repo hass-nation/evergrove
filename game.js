@@ -29,7 +29,7 @@ onresize=resize;resize()
 let previous=performance.now(),entities=[],follow=null,left,topY
 function frame(now){
  requestAnimationFrame(frame)
- if(now-previous<15)return
+ if(now-previous<(world.quiet?32:15))return
  let dt=Math.min(.15,(now-previous)/1000)*rate
  previous=now
  if(!terrain)landscape()
@@ -63,6 +63,7 @@ function frame(now){
  if(night>.15)for(let [x,y] of sites(1))for(let a of [-9,7])rect(x+a,y-12,3,4,'#ffdf82')
  if(['Rain','Snow'].includes(world.weather)||season()===3)for(let j=0;j<145;j++)
  rect(left+(j*173+t*9)%W,topY+(j*77+t*(season()===3||world.weather==='Snow'?15:112))%H,1,season()===3?1:5,'#ffffffaa')
+ beauty()
  reveal()
  paintMap()
  let label=seasons[season()]+' · Day '+day()+'   People '+world.people+'/'+beds()+'   Wood '+world.wood+'   Food '+world.food
@@ -82,6 +83,7 @@ const hints=['Tap a villager to follow • drag to pan','Cottage • 20 wood •
 buttons('#tools',['Inspect','Build','Farm','Plant','Meteor','Bless'],0,i=>{follow=null;systems.forEach(sys=>sys.cancel?.());mode=i;say(hints[i])})
 buttons('#speed',['Ⅱ','1×','2×','5×'],1,i=>rate=[0,1,2,5][i])
 function tap(x,y){
+ if(document.body.classList.contains("cinema"))return
  if(commandTap(x,y))return
  if(systems.some(sys=>sys.tap?.(x,y)))return
  tracking=false

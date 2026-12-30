@@ -121,6 +121,7 @@ function landscape(){
 const names='Rowan Mira Finn Ivy Ash Luna Theo Willow Robin Hazel Kai Sage'.split(' ')
 function person(x,y,i){
  shadow(x,y,4)
+ if(!world.quiet)y+=Math.round(Math.sin(t*7+i)*.65)
  rect(x-2,y-3,2,4,'#543a2c');rect(x+1,y-3,2,3+Math.round(Math.sin(t*9+i)),'#543a2c')
  rect(x-3,y-8,7,6,['#a44338','#396ea0','#864591','#247154'][i%4])
  rect(x-3,y-14,7,6,'#ffc488');rect(x+1,y-12,1,2,'#382626')

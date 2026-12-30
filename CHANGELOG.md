@@ -16,3 +16,5 @@ Squad selectors, shift drag, right click movement, patrols, veteran bonuses and 
 Six ages, eight research paths, new production buildings and combat, harvesting and movement bonuses.
 ## 8 · World powers and disasters
 Added terrain tools, weather, healing, herds, portals, dragons and disasters with repairs.
+## 9 · Studio and visual effects
+Cinematic view, photo exports, seasonal particles, night lighting and playback of local audio.
