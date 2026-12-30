@@ -178,6 +178,7 @@ function council(i=0){
 function renderCouncil(){
  body.replaceChildren()
  Array.from($('#tabs').children).forEach((b,i)=>b.classList.toggle('on',i===tab))
+ if(tab>=4)return chapters[tab-4]()
  if(tab===3)return atlas()
  if(tab===0){
  if(!alive(home)){node("p","Evergrove is occupied. Open Borders to reclaim your capital.");action(body,"Borders",()=>council(3));return}
@@ -219,6 +220,7 @@ function renderCouncil(){
  relatives('Grandparents',Array.from(new Set(p.parents.flatMap(j=>folk[j].parents))))
  relatives('Parents',p.parents)
  node('h3',p.name+' · '+p.job+' · Day '+p.born)
+ citizen(p)
  relatives('Children',folk.flatMap((q,j)=>q.parents.includes(selected)?[j]:[]))
  relatives('Siblings',folk.flatMap((q,j)=>j!==selected&&q.parents.some(k=>p.parents.includes(k))?[j]:[]))
  action(body,'Follow '+p.name,()=>{focusAt(p.x,p.y);follow=p})

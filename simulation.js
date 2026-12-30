@@ -19,7 +19,7 @@ function choose(p,i){
  const rest=p.energy<22
  let targets=rest?sites(1):p.job==='Farmer'?sites(2):sites(3)
  if(!targets.length&&!rest&&p.job==='Forester')targets=forest.filter(([x,y])=>land[province(x,y)]?.owner===home&&Math.hypot(x-270,y-150)<160&&y<river(x)-20)
- let dest=targets[(i+Math.floor(t/10))%targets.length]
+ let dest=rest&&p.home?targets[p.home-1]:targets[(i+Math.floor(t/10))%targets.length]
  p.action=rest?'Resting':!dest?'Foraging':p.job==='Farmer'?'Harvesting':'Gathering wood'
  p.goal=dest?[dest[0]+i%5-2,dest[1]+4]:[180+(i*13+Math.floor(t))%170,150]
  p.path=(south(p.x,p.y)!==south(...p.goal)||wet((p.x+p.goal[0])/2,(p.y+p.goal[1])/2))?route(p.x,p.y,...p.goal):[]
@@ -30,9 +30,11 @@ function simulate(dt){
  t+=dt
  world.time=t
  affairs(before,dt)
+ tickSystems(before)
  if(seasonAt(before)!==season())note(seasons[season()]+' has arrived')
  world.folk.forEach((p,i)=>{
  if(!alive(home)){p.action="Under occupation";p.goal=null;return}
+ if(p.age<18){p.action="Studying";p.skill+=dt/30;return}
  if(p.wait>0){p.wait-=dt;return}
  if(!p.goal||land[province(...p.goal)]?.owner<home)choose(p,i)
  if(p.path?.length){const [a,b]=p.path[0],d=Math.hypot(a-p.x,b-p.y);if(d<=dt*15)p.path.shift();else{p.x+=(a-p.x)*dt*15/d;p.y+=(b-p.y)*dt*15/d}return}
@@ -42,7 +44,7 @@ function simulate(dt){
  let side=south(x,y)?1:-1
  x=275;y=river(275)+(p.stage===1?-side:side)*22
  }
- let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),step=dt*15
+ let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),step=dt*(p.health>40?15:9)
  if(d>step){
  p.x+=dx*step/d;p.y+=dy*step/d
  if(!p.stage&&Math.abs(p.x-275)>11&&Math.abs(y-river(x))>16){
@@ -52,9 +54,9 @@ function simulate(dt){
  return
  }
  if(p.stage){p.stage=p.stage===1?2:0;return}
- if(p.action==='Resting')p.energy=100
+ if(p.action==='Resting'){p.energy=100;if(p.pack){p.pack--;p.hunger=Math.max(0,p.hunger-3)}}
  else{
- p.energy-=12
+ p.energy-=p.trait==="Patient"?9:12;p.skill++;p.pack=Math.min(5,p.pack+1)
  if(p.action==='Gathering wood')world.wood+=2
  else world.food+=p.action==='Foraging'?1:Math.max(1,Math.min(5,sites(2).length)+(world.weather==='Rain'?2:0)-(season()===3?2:0))
  }
@@ -63,7 +65,7 @@ function simulate(dt){
  if(Math.floor(t/12)!==Math.floor(before/12)){
  world.food=Math.max(0,world.food-world.people)
  if(world.food>=25&&world.people<beds()&&world.people<80){
- arrive();assignFamily(world.people);world.people++;world.food-=15;note(world.people===20?'Milestone • 20 villagers!':world.folk.at(-1).name+' moved in')
+ arrive();assignFamily(world.people);population(folk[world.people],world.people);world.people++;world.food-=15;note(world.people===20?'Milestone • 20 villagers!':world.folk.at(-1).name+' moved in')
  }else if(!world.food)note('Food is low • plant wheat or call rain')
  }
  if(Math.floor(t/5)!==Math.floor(before/5))save()

@@ -56,6 +56,7 @@ function frame(now){
  drawBorders()
  drawConvoys()
  drawMilitary()
+ for(const sys of systems)sys.draw?.()
  let night=Math.max(0,-Math.cos(t*Math.PI/30))*.46
  rect(left,topY,W,H,['#0000','#ffbe3918','#ed643520','#def6ff60'][season()])
  rect(left,topY,W,H,'rgba(20,24,72,'+night+')')
@@ -78,10 +79,11 @@ function buttons(id,items,active,fn){
  })
 }
 const hints=['Tap a villager to follow • drag to pan','Cottage • 20 wood • room for two','Farm • 10 wood • grows food','Plant a tree • 2 food','Meteor • tap to destroy nearby structures','Bless a field • tap wheat for +25 food']
-buttons('#tools',['Inspect','Build','Farm','Plant','Meteor','Bless'],0,i=>{follow=null;mode=i;say(hints[i])})
+buttons('#tools',['Inspect','Build','Farm','Plant','Meteor','Bless'],0,i=>{follow=null;systems.forEach(sys=>sys.cancel?.());mode=i;say(hints[i])})
 buttons('#speed',['Ⅱ','1×','2×','5×'],1,i=>rate=[0,1,2,5][i])
 function tap(x,y){
  if(commandTap(x,y))return
+ if(systems.some(sys=>sys.tap?.(x,y)))return
  tracking=false
  follow=null
  let district=province(x,y)

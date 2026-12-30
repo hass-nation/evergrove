@@ -4,3 +4,5 @@ Each numbered section records the playable scope shipped to GitHub Pages.
 Separated rendering and simulation scripts. Added an animated menu, accessible settings, keyboard controls, pixel icons and interactive minimap.
 ## 2 · Seeded landscapes and exploration
 Added terrain presets, deposits, selectable seeds, fog and bridge routing on the existing province grid.
+## 3 · Villagers and census
+Added household links, personal needs, age, education, memories, provisions and work skills.
