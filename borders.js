@@ -56,10 +56,18 @@ function found(k,i){
  land[k].town=true;terrain=null
  note(titles[i]+' founded '+place(k))
 }
-function capture(winner,loser){
+function capture(winner,loser,k=targetOf(winner,loser)){
  if(!alive(winner)||!alive(loser))return
- const k=targetOf(winner,loser)
+ if(land[k].owner!==loser)return
  land[k].owner=winner
+ for(const b of [...fronts]){
+ if(!hasSide(b,loser))continue
+ if(!alive(loser))dismiss(b)
+ else if(b.targets[loser]===k){
+ b.targets[loser]=targetOf(b.a===loser?b.b:b.a,loser)
+ b.shots=b.shots.filter(s=>s.to!==-1||s.k!==k)
+ }
+ }
  for(const p of world.folk)p.goal=null
  if(!alive(loser)){
  if(loser===home){
@@ -78,7 +86,7 @@ function empireTick(){
  else world.realms[i].food+=income
  }
  if(tick%60===0)world.realms.forEach((r,i)=>{
- if(!alive(i)||r.status==='War'||world.battle)return
+ if(!alive(i)||r.status==='War'||fronts.some(b=>hasSide(b,i)))return
  const open=frontier(i)
  const empty=held(i).filter(k=>!land[k].town&&townSpace(k))
  if(empty.length&&r.food>=15&&(tick%120===0||!open.length)){
@@ -89,10 +97,10 @@ function empireTick(){
  }
  })
  // Rival border clashes continue even if Evergrove has fallen.
- if(!world.battle&&tick%90===0&&alive(0)&&alive(1)&&held(0).some(k=>touches(k,1))&&world.realms.every(r=>r.status!=='War')){
+ if(!war(0,1)&&tick%90===0&&alive(0)&&alive(1)&&held(0).some(k=>touches(k,1))){
  campaign(0,1)
  }
- if(!world.battle&&tick%180===0&&alive(home)&&!world.realms.some(r=>r.status==='War')){
+ if(tick%180===0&&alive(home)){
  let i=world.realms.findIndex((r,j)=>alive(j)&&r.status==='Neutral'&&r.trust<20&&held(j).some(k=>touches(k,home)))
  if(i>=0){
  Object.assign(world.realms[i],{status:'War',us:30,them:30,elapsed:0,guard:0})
@@ -150,9 +158,9 @@ function atlas(){
  })
  }else if(v.owner===3){
  action(body,'Claim · 10 wood',()=>{
- if(world.wood<10||!touches(pick,home)||v.owner!==3||!alive(home)||world.battle)return
+ if(world.wood<10||!touches(pick,home)||v.owner!==3||!alive(home)||fronts.some(b=>hasSide(b,home)))return
  world.wood-=10;v.owner=home;note('Claimed '+place(pick));save();renderCouncil()
- },!!world.battle||!touches(pick,home)||world.wood<10)
+ },!!fronts.some(b=>hasSide(b,home))||!touches(pick,home)||world.wood<10)
  }else if(v.owner===home&&!v.town){
  action(body,'Found settlement · 25 wood + 15 food',()=>{
  if(world.wood<25||world.food<15||v.owner!==home||v.town||!townSpace(pick))return

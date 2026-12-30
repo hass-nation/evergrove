@@ -56,8 +56,12 @@ dialog button{border:1px solid var(--line)}
 #battle{position:absolute;top:90px;left:50%;transform:translateX(-50%);background:var(--bg);border:2px solid var(--line);box-shadow:0 3px 0 #0004;font-size:14px}
 @media(max-width:900px){#battle{top:110px;left:58%;max-width:51%;font-size:12px}}
 @media(max-height:500px){#battle{top:135px}}
+#battle{width:max-content;max-width:70vw;text-align:center;padding:4px;border-radius:var(--r);z-index:2}
+#battle button,#battle select{padding:6px;font-size:13px}
+@media(max-width:900px){#battle{left:50%;top:200px;max-width:94vw}#battle button,#battle select{font-size:11px;padding:5px}}
+@media(max-height:500px){#battle{top:130px;max-width:65vw}}
 </style>
-<button hidden id="battle" title="Center the armies"></button><canvas aria-label="Village map"></canvas>
+<section hidden id="battle" aria-label="Army commands"></section><canvas aria-label="Village map"></canvas>
 <header><div class="panel brand"><strong>🌿 Evergrove</strong></div><div class="panel" id="stats"></div>
 <div class="panel"><select aria-label="Theme"><option>Cozy Pixel Art</option><option>Modern Minimalist</option><option>Dark Fantasy</option></select></div></header>
 <aside class="panel" aria-live="polite">Open Council to meet your neighbors</aside>
@@ -78,4 +82,4 @@ dialog button{border:1px solid var(--line)}
 <button class="panel" id="map">◇ Borders</button><button class="panel" id="openCouncil">⚑ Council</button>
 <dialog id="council"><form method="dialog"><button style="float:right">Close</button></form>
 <h2>Village council</h2><div id="tabs"></div><div id="records"></div></dialog>
-<script src="./game.js?v=6"></script><script src="./realms.js?v=6"></script><script src="./borders.js?v=6"></script><script src="./warfare.js?v=6"></script></html>
+<script src="./game.js?v=7"></script><script src="./realms.js?v=7"></script><script src="./borders.js?v=7"></script><script src="./warfare.js?v=7"></script></html>

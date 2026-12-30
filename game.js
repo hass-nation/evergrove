@@ -276,6 +276,7 @@ const hints=['Tap a villager to follow • drag to pan','Cottage • 20 wood •
 buttons('#tools',['<i>⌖</i>Inspect','<i>🏡</i>Build','<i>🌾</i>Farm','<i>🌳</i>Plant','<i>☄</i>Meteor','<i>✦</i>Bless'],0,i=>{follow=null;mode=i;say(hints[i])})
 buttons('#speed',['Ⅱ','1×','2×','5×'],1,i=>rate=[0,1,2,5][i])
 function tap(x,y){
+ if(commandTap(x,y))return
  tracking=false
  follow=null
  let district=province(x,y)

@@ -111,14 +111,14 @@ function treaty(i,act){
  }else if(act==='Trade'&&r.status==='Neutral'&&r.trust>=40)r.status='Trade'
  else if(act==='Alliance'&&r.status==='Trade'&&r.trust>=70)r.status='Alliance'
  else if(act==='Declare war'&&r.status!=='War'){
- if(world.battle)return
+ if(war(i))return
  if(!confirm('End treaties and attack '+n.name+'? Defeat costs a province and up to 20 food and wood. Your capital falls last.'))return
  Object.assign(r,{status:'War',us:30,them:30,elapsed:0,trust:0,guard:0})
  campaign(home,i)
  }else if(act==='Reinforce'&&r.status==='War'&&world.wood>=15){
- if(!world.battle||!ranks(home).length||world.battle.units.length>97)return
- world.wood-=15;r.guard+=5;muster(home,3,true)
- }else if(act==='Truce'&&r.status==='War'){if(world.battle&&[world.battle.a,world.battle.b].includes(i)){tracking=false;world.battle=null};peace(i,'Truce signed');save();renderCouncil();return}
+ if(!ranks(war(i),home).length||war(i).units.length>97)return
+ world.wood-=15;r.guard+=5;muster(war(i),home,3,true)
+ }else if(act==='Truce'&&r.status==='War'){dismiss(war(i));peace(i,'Truce signed');save();renderCouncil();return}
  else return
  note(n.name+' · '+act);save();renderCouncil()
 }
@@ -194,13 +194,13 @@ function renderCouncil(){
  const add=(name,label=name,disabled=false)=>action(card,label,()=>treaty(i,name),disabled)
  if(r.status==='War'){
  armyPanel(i,card)
- add('Reinforce','Reinforce · 15 wood',world.wood<15||!ranks(home).length||world.battle?.units.length>97);add('Truce')
+ add('Reinforce','Reinforce · 15 wood',world.wood<15||!ranks(war(i),home).length||war(i)?.units.length>97);add('Truce')
  }else{
  node('p',r.status==='Neutral'?'At 40 trust trade brings 6 '+n.gift+' every 15s.':r.status==='Trade'?'Trading '+n.gift+'. At 70 trust an alliance doubles deliveries and adds two soldiers.':'Ally • +2 soldiers and 12 '+n.gift+' every 15s.',card)
  add('Gift','Gift 10 food · +20 trust',world.food<10||r.trust===100)
  if(r.status==='Neutral')add('Trade','Trade',r.trust<40)
  if(r.status==='Trade')add('Alliance','Alliance',r.trust<70)
- add('Declare war','Declare war',!!world.battle)
+ add('Declare war')
  }
  add('Visit')
  })

@@ -40,7 +40,17 @@ Rivals attempt expansion every minute, found settlements and clash when they sha
 ## Armies and sieges
 
 - In **Borders**, select a green province. Walls cost 20 wood and absorb 80 damage. A castle costs 40 wood, absorbs 120 damage and fires at nearby attackers during a siege. Fortifying a contested province is locked until the campaign ends.
-- In **Council → Realms**, declare war and choose **Watch battle**. The camera follows the troops. Drag to detach or click the battle banner to follow again. Pause or change speed with the regular clock controls.
+- In **Council → Realms**, declare war and choose **Command army**. The camera follows the troops. Drag to detach or click the battle banner to follow again. Pause or change speed with the regular clock controls.
 - During war, send two archers for 10 wood or two infantry and one archer for 15 wood. They march from the capital. A truce recalls both armies.
-- Only one campaign runs at a time. After the field battle, survivors march to the opposing province. Walls must fall before the castle. If the castle eliminates the last attackers, the province holds. Damage persists after combat. Destroyed defenses can be rebuilt.
-- The game saves soldier positions, health, arrows in flight and fort damage. Wars from older saves restart as field battles.
+- After the field battle, survivors march to the opposing province. Walls must fall before the castle. If the castle eliminates the last attackers, the province holds. Damage persists after combat. Destroyed defenses can be rebuilt.
+- The game saves soldier positions, health, arrows in flight and fort damage. Existing single campaigns migrate into the new front list.
+
+## Commanding multiple fronts
+
+Evergrove can fight Amberfall and Bluehaven simultaneously. A third battle between the two rivals can run alongside yours. Each front has its own army, target provinces, shots and orders. Signing a truce only ends the selected war. Wood is shared across your forces.
+
+Choose a front in the command bar to follow it. **Move** lets you pick dry land on the map. The army holds that position on arrival. **Hold** defends the current area, **Retreat** regroups at Evergrove and **Attack** resumes pursuit and siege. Pause to issue orders across several fronts.
+
+Choose **Line** for a wide front, **Wedge** for a pointed advance or **Column** for a narrow march. Troops break formation for close combat. One order applies to the entire army on that front.
+
+New armies include cavalry and a catapult. In **Council → Realms**, spend 18 wood on two fast cavalry or 25 wood on a catapult. Stones damage nearby enemy soldiers and deal 36 damage against fortifications.
