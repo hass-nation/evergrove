@@ -46,6 +46,13 @@ dialog button{border:1px solid var(--line)}
 #openCouncil{position:absolute;top:94px;left:2%;padding:10px 15px}
 @media(max-width:900px){#openCouncil{top:112px;padding:7px}#council{padding:12px}}
 @media(max-height:500px){#openCouncil{top:82px}}
+#map{position:absolute;left:2%;top:148px;padding:10px 15px}
+#atlas{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#atlas button{border:0;margin:0;color:#1d342e;font:bold 18px Georgia;padding:5px}
+#atlas button.picked{outline:3px solid var(--ink);outline-offset:-3px}
+#atlas button:hover{filter:brightness(1.2)}
+@media(max-width:900px){#map{top:158px;padding:7px}#tabs button{font-size:12px;padding:5px;margin:1px}}
+@media(max-height:500px){#map{top:82px;left:120px}}
 </style>
 <canvas aria-label="Village map"></canvas>
 <header><div class="panel brand"><strong>🌿 Evergrove</strong></div><div class="panel" id="stats"></div>
@@ -65,7 +72,7 @@ dialog button{border:1px solid var(--line)}
 <p>Grow to 20 villagers. Build cottages on open grass and plant fields. Each newcomer needs a free bed and 25 food in reserve, then consumes 15 food. Rain helps crops through winter.</p>
 <p>Drag to explore. Inspect a villager to follow them. Use ⌂ to return. Your village saves on this device.</p>
 <div id="entries"></div><br><button id="export">Save file</button> <button onclick="document.querySelector('#import').click()">Load file</button> <input hidden type="file" id="import" accept=".json"><button id="new">New world</button></dialog>
-<button class="panel" id="openCouncil">⚑ Council</button>
+<button class="panel" id="map">◇ Borders</button><button class="panel" id="openCouncil">⚑ Council</button>
 <dialog id="council"><form method="dialog"><button style="float:right">Close</button></form>
 <h2>Village council</h2><div id="tabs"></div><div id="records"></div></dialog>
-<script src="./game.js?v=41"></script><script src="./realms.js?v=41"></script></html>
+<script src="./game.js?v=5"></script><script src="./realms.js?v=5"></script><script src="./borders.js?v=5"></script></html>

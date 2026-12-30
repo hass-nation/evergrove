@@ -8,6 +8,7 @@ const chronicle=$('#council')
 const body=$('#records')
 const range=(n,a,b)=>Math.max(a,Math.min(b,n))
 function validExpansion(d){
+ if(!validLand(d))return false
  if(d.realms===undefined&&d.animals===undefined)return true
  const count=n=>Number.isSafeInteger(n)&&n>=0&&n<1e9
  return Array.isArray(d.realms)&&d.realms.length===2&&d.realms.every(r=>
@@ -85,7 +86,9 @@ function affairs(previousTime,dt){
  let a=world.animals.find(a=>a.kind===(Math.floor(t/45)%3?'Rabbit':'Deer'))
  if(a)animal(a.kind,a.x,a.y)
  }
+ empireTick()
  world.realms.forEach((r,i)=>{
+ if(!alive(i))return
  let n=nations[i]
  r.elapsed++
  if(r.elapsed%15===0){
@@ -98,26 +101,28 @@ function affairs(previousTime,dt){
  }
  if(r.status!=='War'||r.elapsed%5)return
  let allies=world.realms.filter(q=>q.status==='Alliance').length
- let power=world.people+allies*5+r.guard
+ let power=world.people+allies*5+r.guard+2*(towns(home).length-1)
  r.them=Math.max(0,r.them-Math.ceil(power/3+Math.random()*3))
- r.us=Math.max(0,r.us-Math.ceil(r.people/3+Math.random()*3))
+ r.us=Math.max(0,r.us-Math.ceil((r.people+2*(towns(i).length-1))/3+Math.random()*3))
  if(!r.us||!r.them){
  let win=r.us>0
  if(win){world.food+=20;world.wood+=20;r.food=Math.max(0,r.food-20)}
  else{world.food=Math.max(0,world.food-20);world.wood=Math.max(0,world.wood-20)}
  peace(i,win?'Victory! +20 food and wood':'Defeat · lost up to 20 food and wood')
+ capture(win?home:i,win?i:home)
  }
  })
 }
 function treaty(i,act){
  let r=world.realms[i],n=nations[i]
  if(act==='Visit'){focusAt(n.x,n.y);return}
+ if(!alive(home)||!alive(i))return
  if(act==='Gift'&&world.food>=10&&r.status!=='War'){
  world.food-=10;r.food+=10;r.trust=Math.min(100,r.trust+20)
  }else if(act==='Trade'&&r.status==='Neutral'&&r.trust>=40)r.status='Trade'
  else if(act==='Alliance'&&r.status==='Trade'&&r.trust>=70)r.status='Alliance'
  else if(act==='Declare war'&&r.status!=='War'){
- if(!confirm('End treaties and attack '+n.name+'? Defeat costs up to 20 food and 20 wood.'))return
+ if(!confirm('End treaties and attack '+n.name+'? Defeat costs a province and up to 20 food and wood. Your capital falls last.'))return
  Object.assign(r,{status:'War',us:30,them:30,elapsed:0,trust:0,guard:0})
  }else if(act==='Reinforce'&&r.status==='War'&&world.wood>=15){
  world.wood-=15;r.guard+=5
@@ -145,7 +150,7 @@ function drawRealms(){
  for(let j=0;j<Math.ceil(r.people/4);j++)house(x-44+j%3*44,y-11+Math.floor(j/3)*44,1)
  house(x+65,y+11,2)
  for(let j=0;j<Math.min(9,r.people);j++)person(Math.round(x+Math.sin(t*.3+j)*48),Math.round(y+9+Math.cos(t*.45+j*3)*10),i+1)
- rect(x-1,y-59,2,59,'#684531');rect(x+1,y-59,18,11,n.color)
+ rect(x-1,y-59,2,59,'#684531');rect(x+1,y-59,18,11,flags[land[capitals[i]].owner])
  c.fillStyle='#213e36';c.fillRect(x-45,y-80,90,16)
  c.fillStyle='#fff6d5';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText(n.name,x,y-69)
  })
@@ -185,18 +190,24 @@ function council(i=0){
 function renderCouncil(){
  body.replaceChildren()
  Array.from($('#tabs').children).forEach((b,i)=>b.classList.toggle('on',i===tab))
+ if(tab===3)return atlas()
  if(tab===0){
+ if(!alive(home)){node("p","Evergrove is occupied. Open Borders to reclaim your capital.");action(body,"Borders",()=>council(3));return}
  node('p','Evergrove   ·   '+world.people+' citizens   ·   '+world.food+' food   ·   '+world.wood+' wood')
  nations.forEach((n,i)=>{
  let r=world.realms[i],card=node('section','')
  card.style.borderLeftColor=n.color
- node('h3',n.name+'  ·  '+r.status,card)
+ if(!alive(i)){
+ node('h3',n.name+' · ruled by '+titles[land[capitals[i]].owner],card)
+ action(card,'Visit',()=>focusAt(n.x,n.y));return
+ }
+ node('h3',n.name+' · '+r.status+' · '+held(i).length+' provinces',card)
  node('div',r.people+' citizens  ·  '+r.food+' food  ·  '+r.trust+' trust',card)
  const add=(name,label=name,disabled=false)=>action(card,label,()=>treaty(i,name),disabled)
  if(r.status==='War'){
  node('p','Army strength   '+r.us+' / 30   vs   '+r.them+' / 30   ·   Reinforcements +'+r.guard,card)
  node('progress','',card).max=30;card.lastChild.value=r.us
- node('p','Rounds every 5s. Victory earns 20 wood and food. Defeat costs up to 20 of each.',card)
+ node('p','Rounds every 5s. The winner takes one province and 20 wood and food. Capitals fall last.',card)
  add('Reinforce','Reinforce · 15 wood',world.wood<15);add('Truce')
  }else{
  node('p',r.status==='Neutral'?'At 40 trust trade brings 6 '+n.gift+' every 15s.':r.status==='Trade'?'Trading '+n.gift+'. At 70 trust an alliance doubles deliveries and adds 5 military power.':'Ally • +5 military power and 12 '+n.gift+' every 15s.',card)
@@ -247,6 +258,3 @@ $('#openCouncil').onclick=()=>{
 setInterval(()=>{
  if(chronicle.open&&tab===0&&rate&&!body.matches(':active')&&!body.contains(document.activeElement))renderCouncil()
 },1500)
-save()
-
-requestAnimationFrame(frame)

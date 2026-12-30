@@ -142,7 +142,7 @@ function landscape(){
  if(Math.abs(d-river(a))<20||Math.abs(a-road(d))<18||Math.abs(d-152)<10)continue
  if(((a-270)/160)**2+((d-145)/95)**2>1+rnd(5)/10 && rnd(5))forest.push([a,d,3,rnd(9)?rnd(2):2])
  }
- forest=forest.filter(([x,y])=>claimed(x,y)===-1&&!world.removed.includes(x+','+y)&&!world.sites.some(([a,b])=>Math.abs(a-x)<27&&Math.abs(b-y)<24))
+ forest=forest.filter(([x,y])=>claimed(x,y)===-1&&!inTown(x,y)&&!world.removed.includes(x+','+y)&&!world.sites.some(([a,b])=>Math.abs(a-x)<27&&Math.abs(b-y)<24))
  c=screen
 }
 const names='Rowan Mira Finn Ivy Ash Luna Theo Willow Robin Hazel Kai Sage'.split(' ')
@@ -158,7 +158,7 @@ const say=s=>$('aside').textContent=s
 const day=()=>1+Math.floor(t/60)
 const season=()=>Math.floor(t/180)%4
 const seasons=['Spring','Summer','Autumn','Winter']
-const sites=k=>world.sites.filter(s=>s[2]===k)
+const sites=k=>world.sites.filter(s=>s[2]===k&&land[province(s[0],s[1])]?.owner===home)
 const beds=()=>sites(1).length*2
 function note(s){
  world.log.unshift('Day '+day()+' · '+s)
@@ -174,7 +174,7 @@ const south=(x,y)=>y>river(x)
 function choose(p,i){
  const rest=p.energy<22
  let targets=rest?sites(1):p.job==='Farmer'?sites(2):sites(3)
- if(!targets.length&&!rest&&p.job==='Forester')targets=forest.filter(([x,y])=>Math.hypot(x-270,y-150)<160&&y<river(x)-20)
+ if(!targets.length&&!rest&&p.job==='Forester')targets=forest.filter(([x,y])=>land[province(x,y)]?.owner===home&&Math.hypot(x-270,y-150)<160&&y<river(x)-20)
  let dest=targets[(i+Math.floor(t/10))%targets.length]
  p.action=rest?'Resting':!dest?'Foraging':p.job==='Farmer'?'Harvesting':'Gathering wood'
  p.goal=dest?[dest[0]+i%5-2,dest[1]+4]:[180+(i*13+Math.floor(t))%170,150]
@@ -187,8 +187,9 @@ function simulate(dt){
  affairs(before,dt)
  if(seasonAt(before)!==season())note(seasons[season()]+' has arrived')
  world.folk.forEach((p,i)=>{
+ if(!alive(home)){p.action="Under occupation";p.goal=null;return}
  if(p.wait>0){p.wait-=dt;return}
- if(!p.goal)choose(p,i)
+ if(!p.goal||land[province(...p.goal)]?.owner<home)choose(p,i)
  let [x,y]=p.goal
  if(!p.stage&&south(p.x,p.y)!==south(x,y))p.stage=1
  if(p.stage){
@@ -248,6 +249,7 @@ function frame(now){
  else if(k)house(x,y,k)
  else person(x,y,i)
  }
+ drawBorders()
  drawConvoys()
  let night=Math.max(0,-Math.cos(t*Math.PI/30))*.46
  rect(left,topY,W,H,['#0000','#ffbe3918','#ed643520','#def6ff60'][season()])
@@ -273,6 +275,10 @@ buttons('#tools',['<i>⌖</i>Inspect','<i>🏡</i>Build','<i>🌾</i>Farm','<i>�
 buttons('#speed',['Ⅱ','1×','2×','5×'],1,i=>rate=[0,1,2,5][i])
 function tap(x,y){
  follow=null
+ let district=province(x,y)
+ if(inTown(x,y)){pick=district;council(3);return}
+ if(mode&&land[district]?.owner!==home){say('Open Borders to claim this province first');return}
+ if(!mode&&land[district]?.owner<home){pick=district;council(3);return}
  if(claimed(x,y)>=0){if(!mode)council();else say("Foreign territory • open Council");return}
  if(!mode){
  let hit=entities.slice().reverse().find(([a,b,k])=>Math.abs(a-x)<(k?16:7)&&y<=b+3&&y>b-[18,32,24,33,52,18][k])
@@ -283,7 +289,7 @@ function tap(x,y){
  return say(['','Cottage • 2 beds','Wheat field • rain boosts harvests','Woodland tree','Windmill • village landmark'][k])
  }
  if(mode===4){
- let near=([a,b])=>Math.hypot(x-a,y+8-b)<24
+ let near=([a,b])=>land[province(a,b)]?.owner===home&&Math.hypot(x-a,y+8-b)<24
  let victims=[...world.sites,...forest].filter(near)
  if(!victims.length)return say('Aim at a building or tree')
  if(!confirm('Remove '+victims.length+' nearby buildings or trees?'))return
