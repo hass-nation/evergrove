@@ -101,7 +101,7 @@ function empireTick(){
  campaign(0,1)
  }
  if(tick%180===0&&alive(home)){
- let i=world.realms.findIndex((r,j)=>alive(j)&&r.status==='Neutral'&&r.trust<20&&held(j).some(k=>touches(k,home)))
+ let i=world.realms.findIndex((r,j)=>alive(j)&&!court.pacts[j]&&r.status==='Neutral'&&r.trust<20&&held(j).some(k=>touches(k,home)))
  if(i>=0){
  Object.assign(world.realms[i],{status:'War',us:30,them:30,elapsed:0,guard:0})
  campaign(i,home)

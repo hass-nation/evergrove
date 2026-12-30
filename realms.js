@@ -114,13 +114,14 @@ function treaty(i,act){
  if(war(i))return
  if(!confirm('End treaties and attack '+n.name+'? Defeat costs a province and up to 20 food and wood. Your capital falls last.'))return
  Object.assign(r,{status:'War',us:30,them:30,elapsed:0,trust:0,guard:0})
+ court.pacts[i]=0;court.vassals[i]=false;record('War declared on '+n.name)
  campaign(home,i)
  }else if(act==='Reinforce'&&r.status==='War'&&world.wood>=15){
  if(!ranks(war(i),home).length||war(i).units.length>97)return
  world.wood-=15;r.guard+=5;muster(war(i),home,3,true)
  }else if(act==='Truce'&&r.status==='War'){dismiss(war(i));peace(i,'Truce signed');save();renderCouncil();return}
  else return
- note(n.name+' · '+act);save();renderCouncil()
+ record(n.name+' · '+act);save();renderCouncil()
 }
 function drawAnimal(x,y,i){
  let a=world.animals[i],rabbit=a.kind==='Rabbit',fox=a.kind==='Fox'

@@ -8,3 +8,5 @@ Added terrain presets, deposits, selectable seeds, fog and bridge routing on the
 Added household links, personal needs, age, education, memories, provisions and work skills.
 ## 4 · Economy and construction
 Added jobs, seventeen construction plans, production cycles, taxes, building upgrades and resource trading.
+## 5 · Government and succession
+Loyalty, secession, government choices, peace agreements, tribute and political history.
