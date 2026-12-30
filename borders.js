@@ -58,9 +58,7 @@ function found(k,i){
 }
 function capture(winner,loser){
  if(!alive(winner)||!alive(loser))return
- const candidates=held(loser).filter(k=>k!==capitals[loser])
- candidates.sort((a,b)=>Number(touches(b,winner))-Number(touches(a,winner))||Number(land[b].town)-Number(land[a].town))
- const k=candidates[0]??capitals[loser]
+ const k=targetOf(winner,loser)
  land[k].owner=winner
  for(const p of world.folk)p.goal=null
  if(!alive(loser)){
@@ -80,7 +78,7 @@ function empireTick(){
  else world.realms[i].food+=income
  }
  if(tick%60===0)world.realms.forEach((r,i)=>{
- if(!alive(i)||r.status==='War')return
+ if(!alive(i)||r.status==='War'||world.battle)return
  const open=frontier(i)
  const empty=held(i).filter(k=>!land[k].town&&townSpace(k))
  if(empty.length&&r.food>=15&&(tick%120===0||!open.length)){
@@ -91,15 +89,14 @@ function empireTick(){
  }
  })
  // Rival border clashes continue even if Evergrove has fallen.
- if(tick%90===0&&alive(0)&&alive(1)&&held(0).some(k=>touches(k,1))&&world.realms.every(r=>r.status!=='War')){
- let power=world.realms.map((r,i)=>r.people+towns(i).length*2+Math.random()*12)
- let winner=power[0]>power[1]?0:1
- capture(winner,1-winner)
+ if(!world.battle&&tick%90===0&&alive(0)&&alive(1)&&held(0).some(k=>touches(k,1))&&world.realms.every(r=>r.status!=='War')){
+ campaign(0,1)
  }
- if(tick%180===0&&alive(home)&&!world.realms.some(r=>r.status==='War')){
+ if(!world.battle&&tick%180===0&&alive(home)&&!world.realms.some(r=>r.status==='War')){
  let i=world.realms.findIndex((r,j)=>alive(j)&&r.status==='Neutral'&&r.trust<20&&held(j).some(k=>touches(k,home)))
  if(i>=0){
  Object.assign(world.realms[i],{status:'War',us:30,them:30,elapsed:0,guard:0})
+ campaign(i,home)
  note(titles[i]+' invaded! Open Council to reinforce or sign a truce.')
  }
  }
@@ -145,6 +142,7 @@ function atlas(){
  node('h3',place(pick)+' · '+titles[v.owner]+(v.town?capitals.includes(pick)?' · Capital':' · Settlement':''))
  node('div',world.wood+' wood  ·  '+world.food+' food  ·  +'+Math.max(0,towns(home).length-1)*3+' of each every 15s')
  action(body,'Visit province',()=>focusAt(...point(pick)))
+ defenseMenu(pick)
  if(!independent){
  action(body,'Reclaim capital',()=>{
  if(!confirm('Restore Evergrove as an independent city with one province?'))return
@@ -152,9 +150,9 @@ function atlas(){
  })
  }else if(v.owner===3){
  action(body,'Claim · 10 wood',()=>{
- if(world.wood<10||!touches(pick,home)||v.owner!==3||!alive(home))return
+ if(world.wood<10||!touches(pick,home)||v.owner!==3||!alive(home)||world.battle)return
  world.wood-=10;v.owner=home;note('Claimed '+place(pick));save();renderCouncil()
- },!touches(pick,home)||world.wood<10)
+ },!!world.battle||!touches(pick,home)||world.wood<10)
  }else if(v.owner===home&&!v.town){
  action(body,'Found settlement · 25 wood + 15 food',()=>{
  if(world.wood<25||world.food<15||v.owner!==home||v.town||!townSpace(pick))return
@@ -162,9 +160,7 @@ function atlas(){
  },world.wood<25||world.food<15||!townSpace(pick))
  if(!townSpace(pick))node('p','Existing buildings or trees occupy the settlement site.')
  }else if(v.owner!==home)action(body,'Open diplomacy',()=>council(0))
- node('p','Claim adjoining + land. Found towns on empty provinces. Every war transfers one province. Take the last province to conquer a capital.')
+ node('p','Claim adjoining + land. Found towns on empty provinces. Breach defenses to capture land. Take the last province to conquer a capital.')
 }
 action($('#tabs'),'Borders',()=>council(3))
 $('#map').onclick=()=>council(3)
-save()
-requestAnimationFrame(frame)

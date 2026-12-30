@@ -231,6 +231,7 @@ function frame(now){
  previous=now
  if(!terrain)landscape()
  if(dt)simulate(dt)
+ trackBattle()
  if(follow){cx=follow.x;cy=follow.y}
  left=Math.round(cx-W/2);topY=Math.round(cy-H/2)
  c.setTransform(1,0,0,1,-left,-topY)
@@ -251,6 +252,7 @@ function frame(now){
  }
  drawBorders()
  drawConvoys()
+ drawMilitary()
  let night=Math.max(0,-Math.cos(t*Math.PI/30))*.46
  rect(left,topY,W,H,['#0000','#ffbe3918','#ed643520','#def6ff60'][season()])
  rect(left,topY,W,H,'rgba(20,24,72,'+night+')')
@@ -274,6 +276,7 @@ const hints=['Tap a villager to follow • drag to pan','Cottage • 20 wood •
 buttons('#tools',['<i>⌖</i>Inspect','<i>🏡</i>Build','<i>🌾</i>Farm','<i>🌳</i>Plant','<i>☄</i>Meteor','<i>✦</i>Bless'],0,i=>{follow=null;mode=i;say(hints[i])})
 buttons('#speed',['Ⅱ','1×','2×','5×'],1,i=>rate=[0,1,2,5][i])
 function tap(x,y){
+ tracking=false
  follow=null
  let district=province(x,y)
  if(inTown(x,y)){pick=district;council(3);return}
@@ -314,7 +317,7 @@ canvas.onpointermove=e=>{
  if(!drag)return
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(Math.hypot(dx,dy)<5&&!drag.moved)return
- drag.moved=true;follow=null
+ drag.moved=true;follow=null;tracking=false
  cx=Math.max(-90,Math.min(630,drag.cx-dx*W/innerWidth))
  cy=Math.max(-70,Math.min(370,drag.cy-dy*H/innerHeight))
 }
@@ -325,7 +328,7 @@ canvas.onpointerup=e=>{
 canvas.onpointercancel=()=>drag=null
 function magnify(f){zoom=Math.min(3,Math.max(.85,zoom*f));resize()}
 canvas.onwheel=e=>magnify(e.deltaY>0?.9:1.1)
-$('#home').onclick=()=>{follow=null;cx=270;cy=150;zoom=1;resize();say(hints[0])}
+$('#home').onclick=()=>{tracking=false;follow=null;cx=270;cy=150;zoom=1;resize();say(hints[0])}
 $('#plus').onclick=()=>magnify(1.2)
 $('#minus').onclick=()=>magnify(1/1.2)
 $('#rain').onclick=()=>{
