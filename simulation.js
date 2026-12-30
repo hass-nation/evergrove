@@ -21,6 +21,10 @@ function choose(p,i){
  if(!targets.length&&!rest&&p.job==='Forester')targets=forest.filter(([x,y])=>land[province(x,y)]?.owner===home&&Math.hypot(x-270,y-150)<160&&y<river(x)-20)
  let dest=rest&&p.home?targets[p.home-1]:targets[(i+Math.floor(t/10))%targets.length]
  p.action=rest?'Resting':!dest?'Foraging':p.job==='Farmer'?'Harvesting':'Gathering wood'
+ if(!rest&&!['Farmer','Forester'].includes(p.job)){
+ const station=activeWorks().find(w=>w.type===['','','Mine','Warehouse','Smithy','Market','Barracks','Clinic','School','Dock','Ranch','Library'][professions.indexOf(p.job)])
+ p.action='Working';dest=station?[station.x,station.y]:[260+i%6*6,150]
+ }
  p.goal=dest?[dest[0]+i%5-2,dest[1]+4]:[180+(i*13+Math.floor(t))%170,150]
  p.path=(south(p.x,p.y)!==south(...p.goal)||wet((p.x+p.goal[0])/2,(p.y+p.goal[1])/2))?route(p.x,p.y,...p.goal):[]
  p.stage=0
@@ -44,7 +48,7 @@ function simulate(dt){
  let side=south(x,y)?1:-1
  x=275;y=river(275)+(p.stage===1?-side:side)*22
  }
- let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),step=dt*(p.health>40?15:9)
+ let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),step=dt*(p.health>40?15:9)*(works.some(w=>w.type==="Road"&&Math.hypot(w.x-p.x,w.y-p.y)<22)?2:1)
  if(d>step){
  p.x+=dx*step/d;p.y+=dy*step/d
  if(!p.stage&&Math.abs(p.x-275)>11&&Math.abs(y-river(x))>16){
@@ -57,7 +61,8 @@ function simulate(dt){
  if(p.action==='Resting'){p.energy=100;if(p.pack){p.pack--;p.hunger=Math.max(0,p.hunger-3)}}
  else{
  p.energy-=p.trait==="Patient"?9:12;p.skill++;p.pack=Math.min(5,p.pack+1)
- if(p.action==='Gathering wood')world.wood+=2
+ if(p.action==='Working')p.skill++
+ else if(p.action==='Gathering wood')world.wood+=2
  else world.food+=p.action==='Foraging'?1:Math.max(1,Math.min(5,sites(2).length)+(world.weather==='Rain'?2:0)-(season()===3?2:0))
  }
  p.wait=3;p.goal=null

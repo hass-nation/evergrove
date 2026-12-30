@@ -37,6 +37,7 @@ systems.push({tick(n){
  })
 }})
 function citizen(p){
+ occupation(p)
  node('p',p.trait+' · Age '+p.age+' · '+(p.age<18?'Student':p.age>=65?'Elder':'Adult')+' · '+(p.home?'Cottage '+p.home:'Unhoused'))
  node('p','Health '+p.health+' · Hunger '+p.hunger+' · Happiness '+Math.floor(p.joy)+' · Energy '+p.energy)
  node('p','Skill '+Math.floor(p.skill/5)+' · Personal provisions '+p.pack+' · '+p.action)

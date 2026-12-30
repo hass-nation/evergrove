@@ -113,7 +113,7 @@ function tap(x,y){
  if(!sites(2).some(([a,b])=>Math.abs(a-x)<20&&Math.abs(y+10-b)<15))return say(hints[5])
  world.food+=25;note('Blessed harvest • +25 food');save();return
  }
- if(wet(x,y)||x< -205||x>745||y< -165||y>495||Math.abs(y-river(x))<26||[...forest,...world.sites].some(([a,b])=>Math.abs(a-x)<33&&Math.abs(b-y)<27))return say('Choose an open patch of grass')
+ if(works.some(w=>Math.hypot(w.x-x,w.y-y)<28)||wet(x,y)||x< -205||x>745||y< -165||y>495||Math.abs(y-river(x))<26||[...forest,...world.sites].some(([a,b])=>Math.abs(a-x)<33&&Math.abs(b-y)<27))return say('Choose an open patch of grass')
  let cost=[0,20,10,0][mode]
  if(world.wood<cost||mode===3&&world.food<2)return say('Need more resources')
  world.wood-=cost

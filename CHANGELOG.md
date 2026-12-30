@@ -6,3 +6,5 @@ Separated rendering and simulation scripts. Added an animated menu, accessible s
 Added terrain presets, deposits, selectable seeds, fog and bridge routing on the existing province grid.
 ## 3 · Villagers and census
 Added household links, personal needs, age, education, memories, provisions and work skills.
+## 4 · Economy and construction
+Added jobs, seventeen construction plans, production cycles, taxes, building upgrades and resource trading.

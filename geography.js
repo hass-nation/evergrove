@@ -64,7 +64,7 @@ function route(x,y,a,b){
  for(let j of [i+1,i-1,i-90,i+90]){
  if(came.has(j)||j<0||j>=5400||Math.abs(i%90-j%90)>1)continue
  const [px,py]=pos(j)
- if(j!==end&&(wet(px,py)||Math.abs(px-275)>10&&Math.abs(py-river(px))<16))continue
+ if(j!==end&&(wet(px,py)||!works.some(w=>w.type==="Bridge"&&!w.wait&&Math.abs(px-w.x)<9)&&Math.abs(px-275)>10&&Math.abs(py-river(px))<16))continue
  came.set(j,i);queue.push(j)
  }
  }
