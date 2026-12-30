@@ -121,8 +121,8 @@ function tap(x,y){
  world.sites.push([x,y,mode]);note(['','Cottage built','Wheat planted','Tree planted'][mode]);save()
 }
 let drag
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx,cy}}
-canvas.onpointermove=e=>{
+canvas.onpointerdown=e=>{if(dragStart(e))return;canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,cx,cy}}
+canvas.onpointermove=e=>{if(box){box.b=screenPoint(e);return}
  if(!drag)return
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(Math.hypot(dx,dy)<5&&!drag.moved)return
@@ -130,11 +130,11 @@ canvas.onpointermove=e=>{
  cx=Math.max(-90,Math.min(630,drag.cx-dx*W/innerWidth))
  cy=Math.max(-70,Math.min(370,drag.cy-dy*H/innerHeight))
 }
-canvas.onpointerup=e=>{
+canvas.onpointerup=e=>{if(box){finishBox(e);return}
  if(drag&&!drag.moved)tap(Math.round(e.clientX*W/innerWidth)+left,Math.round(e.clientY*H/innerHeight)+topY)
  drag=null
 }
-canvas.onpointercancel=()=>drag=null
+canvas.onpointercancel=()=>{drag=null;box=null}
 function magnify(f){zoom=Math.min(3,Math.max(.85,zoom*f));resize()}
 canvas.onwheel=e=>magnify(e.deltaY>0?.9:1.1)
 $('#home').onclick=()=>{tracking=false;follow=null;cx=270;cy=150;zoom=1;resize();say(hints[0])}

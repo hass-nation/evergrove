@@ -10,3 +10,5 @@ Added household links, personal needs, age, education, memories, provisions and 
 Added jobs, seventeen construction plans, production cycles, taxes, building upgrades and resource trading.
 ## 5 · Government and succession
 Loyalty, secession, government choices, peace agreements, tribute and political history.
+## 6 · Military orders and patrols
+Squad selectors, shift drag, right click movement, patrols, veteran bonuses and battle reports.

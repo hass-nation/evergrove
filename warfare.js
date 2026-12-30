@@ -77,7 +77,7 @@ function campaign(a,b){
  fight.targets[i]=target
  const allies=i===home?world.realms.filter(r=>r.status==='Alliance').length:0
  const population=i===home?world.people:world.realms[i].people
- muster(fight,i,Math.min(18,5+Math.floor(population/4)+allies*2+towns(i).length-1))
+ muster(fight,i,Math.min(18,5+(i===home?Math.min(3,stores.guard||0):0)+Math.floor(population/4)+allies*2+towns(i).length-1))
  }
  note(titles[a]+' and '+titles[b]+' mobilized')
  save()
@@ -91,6 +91,7 @@ function showBattle(b){
  tracking=true
 }
 function endCampaign(b,winner,loser,taken){
+ militaryLog(b,winner,loser,taken)
  dismiss(b)
  if([winner,loser].includes(home)){
  const i=winner===home?loser:winner
@@ -181,7 +182,12 @@ function battleStep(b,dt){
  const target=opponents.length?opponents.reduce((v,w)=>distance(u,v)<distance(u,w)?v:w):gate
  const d=distance(u,target),defended=fort.wall||fort.keep
  const reach=!opponents.length&&!defended?8:u.engine?105:u.bow?61:u.horse?14:11
- if(ordered){
+ if(our&&u.manual){
+ const cmd=u.manual
+ if(distance(u,cmd.dest)<5&&cmd.back)[cmd.dest,cmd.back]=[cmd.back,cmd.dest]
+ if(distance(u,cmd.dest)>5&&(d>reach||!opponents.length)){march(u,cmd.dest,dt);continue}
+ if(!opponents.length||d>reach)continue
+ }else if(ordered){
  const offset=slot(b,team,j)
  const dest={x:range(b.goal.x+offset.x,-175,710),y:range(b.goal.y+offset.y,-95,495)}
  const bank=river(dest.x)
@@ -210,7 +216,7 @@ function battleStep(b,dt){
  b.shots.push({stone:true,x:u.x,y:u.y-12,to:opponents.length?b.units.indexOf(target):-1,k,aim:opponents.length?null:gate,damage:opponents.length?9:36,flight:Math.max(.45,d/65),age:0})
  }else if(opponents.length){
  if(u.bow)arrow(b,u,target,4)
- else hits.push([target,u.horse?8:5])
+ else hits.push([target,(u.horse?8:5)+(u.xp>=3?2:0)])
  }else strikeFort(fort,u.bow?1:5)
  }
  if(ordered&&settled)b.order='Hold'
@@ -269,14 +275,26 @@ function order(type,goal){
  const b=selectedFront
  if(!b||!hasSide(b,home))return
  placing=false
+ const troops=ranks(b,home)
+ const squad=troops.filter(u=>u.mark)
+ if(squad.length||type==='Patrol'){
+ const group=squad.length?squad:troops
+ group.forEach((u,j)=>{
+ const slotPos=slot(b,group,j)
+ u.manual=type==='Attack'?null:{dest:{x:goal.x+slotPos.x,y:goal.y+slotPos.y},back:type==='Patrol'?{x:u.x,y:u.y}:null}
+ })
+ if(type==='Attack'){b.order='Attack';b.goal=null}
+ }else{
+ troops.forEach(u=>u.manual=null)
  b.order=type;b.goal=goal||null
+ }
  say(type+' · '+b.form+' · '+titles[b.a===home?b.b:b.a])
  save()
 }
 function commandTap(x,y){
  if(!placing)return false
  if(province(x,y)<0||Math.abs(y-river(x))<15){say('Pick dry land inside the map');return true}
- order('Move',{x,y})
+ order(placing==='Patrol'?'Patrol':'Move',{x,y})
  return true
 }
 let lastLayout=''
@@ -302,6 +320,7 @@ function updateCommands(){
  action(row,'Retreat',()=>order('Retreat',{x:270,y:150}))
  const form=node('select','',row);form.setAttribute('aria-label','Formation')
  for(const name of forms)node('option',name,form)
+ squads(row,b)
  form.value=b.form
  form.onchange=()=>{b.form=form.value;save();say(b.form+' formation')}
  }
