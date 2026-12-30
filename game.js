@@ -62,6 +62,7 @@ function frame(now){
  if(night>.15)for(let [x,y] of sites(1))for(let a of [-9,7])rect(x+a,y-12,3,4,'#ffdf82')
  if(world.weather==='Rain'||season()===3)for(let j=0;j<145;j++)
  rect(left+(j*173+t*9)%W,topY+(j*77+t*(season()===3?15:112))%H,1,season()===3?1:5,'#ffffffaa')
+ reveal()
  paintMap()
  let label=seasons[season()]+' · Day '+day()+'   People '+world.people+'/'+beds()+'   Wood '+world.wood+'   Food '+world.food
  if($('#stats').textContent!==label)$('#stats').textContent=label
@@ -84,6 +85,7 @@ function tap(x,y){
  tracking=false
  follow=null
  let district=province(x,y)
+ if(world.fog&&!world.seen.includes(district))return say("Unexplored province")
  if(inTown(x,y)){pick=district;council(3);return}
  if(mode&&land[district]?.owner!==home){say('Open Borders to claim this province first');return}
  if(!mode&&land[district]?.owner<home){pick=district;council(3);return}
@@ -109,7 +111,7 @@ function tap(x,y){
  if(!sites(2).some(([a,b])=>Math.abs(a-x)<20&&Math.abs(y+10-b)<15))return say(hints[5])
  world.food+=25;note('Blessed harvest • +25 food');save();return
  }
- if(x< -205||x>745||y< -165||y>495||Math.abs(y-river(x))<26||[...forest,...world.sites].some(([a,b])=>Math.abs(a-x)<33&&Math.abs(b-y)<27))return say('Choose an open patch of grass')
+ if(wet(x,y)||x< -205||x>745||y< -165||y>495||Math.abs(y-river(x))<26||[...forest,...world.sites].some(([a,b])=>Math.abs(a-x)<33&&Math.abs(b-y)<27))return say('Choose an open patch of grass')
  let cost=[0,20,10,0][mode]
  if(world.wood<cost||mode===3&&world.food<2)return say('Need more resources')
  world.wood-=cost
@@ -147,7 +149,7 @@ $('#journal').onclick=()=>{
 }
 $('#new').onclick=()=>{
  if(!confirm('Replace this saved village with a new world?'))return
- let fresh=initial();fresh.seed=1+Math.floor(Math.random()*999999);fresh.theme=world.theme
+ let fresh=initial();fresh.seed=1+Math.floor(Math.random()*999999);fresh.theme=world.theme;fresh.shape=$('#shape').value;fresh.fog=$('#fog').checked;fresh.seed=range(Math.floor(Number($('#seedValue').value)||fresh.seed),1,999999)
  try{localStorage.evergrove1=JSON.stringify(fresh);replacing=true;location.reload()}catch{say('Storage unavailable')}
 }
 $('#export').onclick=()=>{

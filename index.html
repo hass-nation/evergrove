@@ -84,8 +84,8 @@ dialog button{border:1px solid var(--line)}
 <h2>Village council</h2><div id="tabs"></div><div id="records"></div></dialog>
 <canvas width="154" height="96" id="mini" aria-label="Minimap"></canvas>
 <dialog id="start"><div class="crest">♜</div><h1>Evergrove</h1><p>Build a home. Lead a kingdom.</p>
-<button class="on" id="play">Enter world</button> <button id="settings">Settings</button>
+<button class="on" id="play">Enter world</button> <button id="setup">New world</button> <button id="settings">Settings</button>
 <div id="prefs" hidden><p><label><input type="checkbox" id="contrast"> High contrast</label> <label><input type="checkbox" id="motion"> Reduce motion</label></p>
 <p>Space pauses · WASD pans · C opens Council · B opens Borders · M toggles map · Esc closes menus</p></div></dialog>
-<link rel="stylesheet" href="./ui.css">
-<script src="./game.js?v=p1"></script><script src="./renderer.js?v=p1"></script><script src="./simulation.js?v=p1"></script><script src="./realms.js?v=p1"></script><script src="./borders.js?v=p1"></script><script src="./warfare.js?v=p1"></script><script src="./ui.js?v=p1"></script></html>
+<dialog id="generator"><h2>New world</h2><p>Save a backup in the village journal before replacing your world.</p><label>Seed <input id="seedValue" type="number" min="1" max="999999" placeholder="Random"></label><p>Terrain <select id="shape"><option>Valley</option><option>Islands</option></select></p><label><input id="fog" type="checkbox"> Fog of war</label><form method="dialog"><button>Cancel</button><button type="button" id="create">Generate</button></form></dialog><link rel="stylesheet" href="./ui.css">
+<script src="./game.js?v=p2"></script><script src="./renderer.js?v=p2"></script><script src="./simulation.js?v=p2"></script><script src="./realms.js?v=p2"></script><script src="./borders.js?v=p2"></script><script src="./warfare.js?v=p2"></script><script src="./geography.js?v=p2"></script><script src="./ui.js?v=p2"></script></html>

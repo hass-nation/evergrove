@@ -3,6 +3,7 @@ function paintMap(){
  mc.fillStyle='#628764';mc.fillRect(0,0,154,96)
  land.forEach((v,k)=>{
  const x=k%7*22,y=Math.floor(k/7)*16
+ if(world.fog&&!world.seen.includes(k)){mc.fillStyle="#192e32";mc.fillRect(x,y,22,16);return}
  if(v.owner!==3){mc.fillStyle=flags[v.owner];mc.fillRect(x,y,21,15)}
  if(v.town){mc.fillStyle='#293e37';mc.fillRect(x+8,y+6,5,5)}
  })

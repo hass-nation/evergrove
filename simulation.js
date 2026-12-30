@@ -22,6 +22,7 @@ function choose(p,i){
  let dest=targets[(i+Math.floor(t/10))%targets.length]
  p.action=rest?'Resting':!dest?'Foraging':p.job==='Farmer'?'Harvesting':'Gathering wood'
  p.goal=dest?[dest[0]+i%5-2,dest[1]+4]:[180+(i*13+Math.floor(t))%170,150]
+ p.path=(south(p.x,p.y)!==south(...p.goal)||wet((p.x+p.goal[0])/2,(p.y+p.goal[1])/2))?route(p.x,p.y,...p.goal):[]
  p.stage=0
 }
 function simulate(dt){
@@ -34,6 +35,7 @@ function simulate(dt){
  if(!alive(home)){p.action="Under occupation";p.goal=null;return}
  if(p.wait>0){p.wait-=dt;return}
  if(!p.goal||land[province(...p.goal)]?.owner<home)choose(p,i)
+ if(p.path?.length){const [a,b]=p.path[0],d=Math.hypot(a-p.x,b-p.y);if(d<=dt*15)p.path.shift();else{p.x+=(a-p.x)*dt*15/d;p.y+=(b-p.y)*dt*15/d}return}
  let [x,y]=p.goal
  if(!p.stage&&south(p.x,p.y)!==south(x,y))p.stage=1
  if(p.stage){

@@ -97,6 +97,7 @@ function landscape(){
  rect(x,y,2,1,['#79ae51','#bfde72','#86b551'][rnd(3)])
  if(!rnd(16)){rect(x,y,1,3,'#528c42');rect(x-1,y,3,1,['#fff9dc','#ffb492','#ffe570'][rnd(3)])}
  }
+ terrainArt()
  for(let x=Math.floor(l)-1;x<l+W+2;x++){
  let y=river(x)
  rect(x,y-18,1,37,'#63944a');rect(x,y-16,1,33,'#eac47a')
@@ -111,7 +112,7 @@ function landscape(){
  }
  for(let y=b;y<b+H+35;y+=11)for(let x=l;x<l+W;x+=14){
  let a=Math.round(x+rnd(12)),d=Math.round(y+rnd(10))
- if(Math.abs(d-river(a))<20||Math.abs(a-road(d))<18||Math.abs(d-152)<10)continue
+ if(wet(a,d)||Math.abs(d-river(a))<20||Math.abs(a-road(d))<18||Math.abs(d-152)<10)continue
  if(((a-270)/160)**2+((d-145)/95)**2>1+rnd(5)/10 && rnd(5))forest.push([a,d,3,rnd(9)?rnd(2):2])
  }
  forest=forest.filter(([x,y])=>claimed(x,y)===-1&&!inTown(x,y)&&!world.removed.includes(x+','+y)&&!world.sites.some(([a,b])=>Math.abs(a-x)<27&&Math.abs(b-y)<24))

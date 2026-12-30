@@ -149,6 +149,7 @@ function atlas(){
  else if(!alive(0)&&!alive(1))node('h3','Victory · All capitals united!')
  node('h3',place(pick)+' · '+titles[v.owner]+(v.town?capitals.includes(pick)?' · Capital':' · Settlement':''))
  node('div',world.wood+' wood  ·  '+world.food+' food  ·  +'+Math.max(0,towns(home).length-1)*3+' of each every 15s')
+ node('p',world.fog&&!world.seen.includes(pick)?'Unexplored':biomes[regions[pick].kind]+' · '+regions[pick].ore+' · elevation '+regions[pick].height)
  action(body,'Visit province',()=>focusAt(...point(pick)))
  defenseMenu(pick)
  if(!independent){
