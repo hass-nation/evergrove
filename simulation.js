@@ -63,7 +63,7 @@ function simulate(dt){
  p.energy-=p.trait==="Patient"?9:12;p.skill++;p.pack=Math.min(5,p.pack+1)
  if(p.action==='Working')p.skill++
  else if(p.action==='Gathering wood')world.wood+=2
- else world.food+=p.action==='Foraging'?1:Math.max(1,level("Agriculture")+Math.min(5,sites(2).length)+(world.weather==='Rain'?2:0)-(season()===3?2:0))
+ else world.food+=p.action==='Foraging'?1:Math.max(1,level("Agriculture")+Math.min(5,sites(2).length)+(world.weather==='Rain'?2:world.weather==='Drought'?-2:0)-(season()===3?2:0))
  }
  p.wait=3;p.goal=null
  })

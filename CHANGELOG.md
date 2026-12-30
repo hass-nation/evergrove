@@ -14,3 +14,5 @@ Loyalty, secession, government choices, peace agreements, tribute and political 
 Squad selectors, shift drag, right click movement, patrols, veteran bonuses and battle reports.
 ## 7 · Ages and discoveries
 Six ages, eight research paths, new production buildings and combat, harvesting and movement bonuses.
+## 8 · World powers and disasters
+Added terrain tools, weather, healing, herds, portals, dragons and disasters with repairs.

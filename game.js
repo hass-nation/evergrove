@@ -61,8 +61,8 @@ function frame(now){
  rect(left,topY,W,H,['#0000','#ffbe3918','#ed643520','#def6ff60'][season()])
  rect(left,topY,W,H,'rgba(20,24,72,'+night+')')
  if(night>.15)for(let [x,y] of sites(1))for(let a of [-9,7])rect(x+a,y-12,3,4,'#ffdf82')
- if(world.weather==='Rain'||season()===3)for(let j=0;j<145;j++)
- rect(left+(j*173+t*9)%W,topY+(j*77+t*(season()===3?15:112))%H,1,season()===3?1:5,'#ffffffaa')
+ if(['Rain','Snow'].includes(world.weather)||season()===3)for(let j=0;j<145;j++)
+ rect(left+(j*173+t*9)%W,topY+(j*77+t*(season()===3||world.weather==='Snow'?15:112))%H,1,season()===3?1:5,'#ffffffaa')
  reveal()
  paintMap()
  let label=seasons[season()]+' · Day '+day()+'   People '+world.people+'/'+beds()+'   Wood '+world.wood+'   Food '+world.food
@@ -168,7 +168,7 @@ $('#import').onchange=async e=>{
  const valid=n=>Number.isFinite(n)&&Math.abs(n)<1e9
  const pair=a=>Array.isArray(a)&&valid(a[0])&&valid(a[1])
  if(!validExpansion(data)||![data.time,data.wood,data.food,data.seed].every(n=>valid(n)&&n>=0)||
- ![0,1,2].includes(data.theme)||!['Rain','Clear'].includes(data.weather)||
+ ![0,1,2].includes(data.theme)||!['Rain','Clear','Snow','Drought'].includes(data.weather)||
  !Array.isArray(data.sites)||data.sites.length>2000||!data.sites.every(a=>pair(a)&&[1,2,3,4].includes(a[2]))||
  !Array.isArray(data.log)||!data.log.every(s=>typeof s==='string')||
  !Array.isArray(data.removed)||!data.removed.every(s=>typeof s==='string')||
