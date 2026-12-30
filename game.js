@@ -24,7 +24,7 @@ function oval(x,y,w,h,color){
  }
 }
 let seed=42
-const rnd=n=>{seed=seed*16807%2147483647;return Math.floor(seed*n)}
+const rnd=n=>{seed=seed*16807%2147483647;return Math.floor(seed*n/2147483647)}
 const river=x=>221+21*Math.sin(x/60)+9*Math.sin(x/25)
 const road=y=>277+12*Math.sin(y/34)
 const shadow=(x,y,r)=>oval(x,y,r,4,'#34593155')
@@ -172,4 +172,5 @@ canvas.onclick=e=>{
 }
 addEventListener('pagehide',save)
 requestAnimationFrame(frame)
+
 
