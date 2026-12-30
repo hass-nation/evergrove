@@ -18,3 +18,6 @@ Six ages, eight research paths, new production buildings and combat, harvesting 
 Added terrain tools, weather, healing, herds, portals, dragons and disasters with repairs.
 ## 9 · Studio and visual effects
 Cinematic view, photo exports, seasonal particles, night lighting and playback of local audio.
+
+## 10 · Release candidate
+Three save slots, rotating backup, challenge goals, in-game guide, achievement history, end screens, offline cache, river combat and additional infantry. Added a choice of 20 or 42 playable provinces and two or three kingdoms. Automated checks cover menu navigation, fleet combat, production and recovery.

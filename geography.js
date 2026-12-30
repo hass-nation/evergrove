@@ -8,7 +8,7 @@ const regions=land.map((_,k)=>{
 world.seen??=[17,16,18,10]
 function wet(x,y){
  const k=province(x,y),r=regions[k]
- if(!r)return true
+ if(!r||!available(k))return true
  if(world.features?.some(f=>f.kind==="Pond"&&Math.hypot(f.x-x,f.y-y)<17))return true
  if(world.shape==='Islands'&&(x< -146||x>683||y< -75||y>470))return true
  if(r.kind!==5)return false

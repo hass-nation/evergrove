@@ -136,9 +136,10 @@ function drawAnimal(x,y,i){
  if(fox)rect(-9,-h-3,6,3,coat)
  rect(fox?-10:-5,-h-3,2,3,'#fff4da');c.restore()
 }
-function claimed(x,y){return nations.findIndex(n=>Math.abs(x-n.x)<79&&Math.abs(y-n.y)<60)}
+function claimed(x,y){return nations.findIndex((n,i)=>(i===0||world.count!==2)&&Math.abs(x-n.x)<79&&Math.abs(y-n.y)<60)}
 function drawRealms(){
  nations.forEach((n,i)=>{
+ if(i===1&&world.count===2)return
  const r=world.realms[i],{x,y}=n
  for(let j=0;j<Math.ceil(r.people/4);j++)house(x-44+j%3*44,y-11+Math.floor(j/3)*44,1)
  house(x+65,y+11,2)
@@ -185,6 +186,7 @@ function renderCouncil(){
  if(!alive(home)){node("p","Evergrove is occupied. Open Borders to reclaim your capital.");action(body,"Borders",()=>council(3));return}
  node('p','Evergrove   ·   '+world.people+' citizens   ·   '+world.food+' food   ·   '+world.wood+' wood')
  nations.forEach((n,i)=>{
+ if(i===1&&world.count===2)return
  let r=world.realms[i],card=node('section','')
  card.style.borderLeftColor=n.color
  if(!alive(i)){
@@ -244,8 +246,3 @@ $('#openCouncil').onclick=()=>{
  if(follow){selected=folk.indexOf(follow);council(1)}else council()
 }
 ;['Realms','Family tree','Animals'].forEach((label,i)=>action($('#tabs'),label,()=>council(i)))
-setInterval(()=>{
- if(chronicle.open&&tab===0&&rate&&!body.matches(':active')&&!body.contains(document.activeElement))renderCouncil()
-},1500)
-
-

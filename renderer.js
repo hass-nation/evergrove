@@ -10,7 +10,19 @@ const rnd=n=>{seed=seed*16807%2147483647;return Math.floor(seed*n/2147483647)}
 const river=x=>221+21*Math.sin(x/60)+9*Math.sin(x/25)+Math.min(1,Math.abs(x-270)/240)*18*Math.sin(x/34+world.seed)
 const road=y=>277+12*Math.sin(y/34)
 const shadow=(x,y,r)=>oval(x,y,r,4,'#34593155')
+const trees=new Map()
 function tree(x,y,k){
+ const id=world.theme*10+k
+ if(!trees.has(id)){
+ const sprite=document.createElement('canvas')
+ sprite.width=32;sprite.height=48
+ const screen=c;c=sprite.getContext('2d')
+ try{paintTree(16,40,k)}finally{c=screen}
+ trees.set(id,sprite)
+ }
+ c.drawImage(trees.get(id),x-16,y-40)
+}
+function paintTree(x,y,k){
  if(world.theme===1){
  shadow(x,y,10);rect(x-2,y-16,4,17,'#976c48')
  oval(x,y-21,11,14,k===2?'#f69450':'#24896e')

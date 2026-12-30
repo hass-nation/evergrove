@@ -8,7 +8,7 @@ const hasSide=(b,i)=>b.a===i||b.b===i
 const war=(i,j=home)=>fronts.find(b=>hasSide(b,i)&&hasSide(b,j))
 const locked=k=>fronts.some(b=>Object.values(b.targets).includes(k))
 const ranks=(b,i)=>b?.units.filter(u=>u.side===i&&u.hp>0)||[]
-const maxHP=u=>u.engine?30:u.horse?34:u.bow?13:23
+const maxHP=u=>u.role==="Heavy infantry"?42:u.role==="Ram"?45:u.engine?30:u.horse?34:u.bow?13:23
 const forms=['Line','Wedge','Column']
 let selectedFront=fronts.find(b=>hasSide(b,home))||fronts[0],placing=false
 function normalize(b){
@@ -118,7 +118,7 @@ function trackBattle(){
 }
 function walk(u,target,dt){
  const dx=target.x-u.x,dy=target.y-u.y
- const step=Math.min(1,dt*(u.engine?10:u.horse?32:u.bow?15:18)/Math.max(.01,Math.hypot(dx,dy)))
+ const step=Math.min(1,dt*(u.role==="Scouts"?29:u.role==="Ram"?9:u.engine?10:u.horse?32:u.bow?15:18)/Math.max(.01,Math.hypot(dx,dy)))
  u.x+=dx*step;u.y+=dy*step
  u.dir=dx<0?-1:1
 }
@@ -216,8 +216,8 @@ function battleStep(b,dt){
  b.shots.push({stone:true,x:u.x,y:u.y-12,to:opponents.length?b.units.indexOf(target):-1,k,aim:opponents.length?null:gate,damage:opponents.length?9:36,flight:Math.max(.45,d/65),age:0})
  }else if(opponents.length){
  if(u.bow)arrow(b,u,target,4)
- else hits.push([target,(u.horse?8:5)+(our?level("Military"):0)+(u.xp>=3?2:0)])
- }else strikeFort(fort,u.bow?1:5)
+ else hits.push([target,(u.role==="Spears"&&target.horse?14:u.horse?8:5)+(our?level("Military"):0)+(u.xp>=3?2:0)])
+ }else strikeFort(fort,u.role==="Ram"?24:u.bow?1:5)
  }
  if(ordered&&settled)b.order='Hold'
  for(let j=0;j<team.length;j++)for(let m=0;m<j;m++){
@@ -247,7 +247,7 @@ function buildDefense(k,type){
 }
 function defenseMenu(k){
  const v=land[k]
- if(v.keep||v.wall)node('p','Castle '+(v.keep||0)+' / 120  ·  Wall '+(v.wall||0)+' / 80')
+ if(v.keep||v.wall)node('p','Castle '+(v.keep||0)+' HP  ·  Wall '+(v.wall||0)+' HP')
  if(v.owner!==home)return
  if(locked(k)){node('p','This front is locked during combat.');return}
  if(!v.wall)action(body,'Walls · 20 wood',()=>buildDefense(k,'wall'),world.wood<20)
@@ -260,12 +260,12 @@ function armyPanel(i,card){
  node('p',b.phase+' · '+soldiers.length+' vs '+ranks(b,i).length+' · '+b.order+' · '+b.form,card)
  node('p','Provinces at stake · '+place(b.targets[home])+' and '+place(b.targets[i]),card)
  action(card,'Command army',()=>showBattle(b))
- for(const [kind,cost,count] of [['Archers',10,2],['Cavalry',18,2],['Catapult',25,1]]){
+ for(const [kind,cost,count] of [['Archers',10,2],['Cavalry',18,2],['Catapult',25,1],['Spears',12,2],['Heavy infantry',20,2],['Scouts',8,2],['Ram',16,1]]){
  action(card,kind+' · '+cost+' wood',()=>{
  if(!fronts.includes(b)||world.wood<cost||!ranks(b,home).length||b.units.length+count>100)return
  world.wood-=cost;muster(b,home,count)
  for(const u of b.units.slice(-count)){
- u.bow=kind==='Archers';u.horse=kind==='Cavalry';u.engine=kind==='Catapult';u.hp=maxHP(u)
+ u.role=kind;u.bow=kind==='Archers';u.horse=kind==='Cavalry';u.engine=kind==='Catapult';u.hp=maxHP(u)
  }
  note(kind+' sent to the '+titles[i]+' front');save();renderCouncil()
  },world.wood<cost||!soldiers.length||b.units.length+count>100)
@@ -394,6 +394,9 @@ function drawFront(b){
  rect(x-4,y-10,9,8,'#302f37');rect(x-3,y-9,7,6,flags[u.side])
  rect(x-3,y-14,7,4,'#efb781');rect(x-4,y-16,9,4,u.bow?'#673d25':'#a7b5ba')
  rect(x-2,y-18,4,2,flags[u.side])
+ if(u.role==="Spears")rect(x+d*6,y-25,2,24,"#e7ce89")
+ if(u.role==="Heavy infantry")rect(x-5,y-12,10,8,"#646e88")
+ if(u.role==="Ram")rect(x-12,y-6,24,5,"#68372c")
  if(u.bow){
  rect(x+d*6,y-12,1,10,'#55362b');rect(x+d*7,y-10,1,6,'#f9d587')
  }else{
@@ -411,7 +414,7 @@ function drawFront(b){
 }
 
 if(!world.fortified){
- for(const k of [8,12]){land[k].keep=120;land[k].wall=80}
+ for(const k of [8,12]){if(land[k].owner===3)continue;land[k].keep=120;land[k].wall=80}
  for(const k of [9,11])if(land[k].owner<2)land[k].wall=80
  world.fortified=true
 }

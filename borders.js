@@ -2,6 +2,7 @@
 const capitals=[8,12,17],home=2
 const flags=['#ec963d','#76baff','#67db96','#b7bc9f']
 const titles=['Amberfall','Bluehaven','Evergrove','Unclaimed']
+const available=k=>world.size!==20||(k%7>0&&k%7<6&&k>=7&&k<35)
 const point=k=>[14+(k%7-1)*128,Math.floor(k/7)*100-50]
 function province(x,y){
  const col=Math.floor((x+178)/128),row=Math.floor((y+100)/100)
@@ -14,7 +15,7 @@ function validLand(d){
  if(d.land===undefined)return true
  const l=d.land
  return Array.isArray(l)&&l.length===42&&l.every((v,k)=>v&&[0,1,2,3].includes(v.owner)&&
- typeof v.town==='boolean'&&(!v.town||v.owner!==3)&&(!capitals.includes(k)||v.town)&&
+ typeof v.town==='boolean'&&(!v.town||v.owner!==3)&&(!capitals.includes(k)||v.town||d.count===2&&k===12)&&
  (v.owner===3||l[capitals[v.owner]]?.owner===v.owner))
 }
 function newLand(){
@@ -27,6 +28,7 @@ function newLand(){
  let k=province(x,y)
  if(k>=0&&!capitals.includes(k))l[k].owner=home
  }
+ for(let [k,v] of l.entries())if(!available(k)||world.count===2&&v.owner===1)l[k]={owner:3,town:false}
  return l
 }
 const land=world.land??=newLand()
@@ -35,7 +37,7 @@ const alive=i=>land[capitals[i]].owner===i
 const held=i=>land.flatMap((v,k)=>v.owner===i?[k]:[])
 const towns=i=>held(i).filter(k=>land[k].town)
 const touches=(k,i)=>adjacent(k).some(j=>land[j].owner===i)
-const frontier=i=>held(3).filter(k=>touches(k,i))
+const frontier=i=>held(3).filter(k=>available(k)&&touches(k,i))
 const place=k=>capitals.includes(k)?titles[capitals.indexOf(k)]:['Ash','Fern','Pine','Rose','Oak','Elm','Birch'][k%7]+['hill','vale','field','ford','moor','wood'][Math.floor(k/7)]
 function townPoint(k){
  let [x,y]=point(k)
@@ -48,7 +50,7 @@ function townSpace(k){
 }
 function inTown(x,y){
  const k=province(x,y)
- if(!land[k]?.town||capitals.includes(k))return false
+ if(!land[k]?.town||capitals.includes(k)&&!(world.count===2&&k===12))return false
  const [a,b]=townPoint(k)
  return Math.abs(x-a)<56&&Math.abs(y-b)<43
 }
@@ -125,7 +127,7 @@ function drawBorders(){
  c.strokeStyle='#24353088';c.lineWidth=3;c.stroke()
  c.setLineDash([5,3]);c.strokeStyle=color;c.lineWidth=2;c.stroke();c.setLineDash([])
  }
- if(town&&!capitals.includes(k)){
+ if(town&&(!capitals.includes(k)||world.count===2&&k===12)){
  let [a,b]=townPoint(k)
  house(a-19,b,1);house(a+19,b+7,1)
  person(Math.round(a+Math.sin(t*.6+k)*24),b+13,owner)
@@ -141,6 +143,7 @@ function atlas(){
  let grid=node('div','');grid.id='atlas'
  land.forEach(({owner,town},k)=>{
  let b=action(grid,capitals.includes(k)?'♛':town?'⌂':owner===3?'+':'·',()=>{pick=k;renderCouncil()})
+ if(!available(k)){b.disabled=true;b.style.opacity=.18;b.textContent=''}
  b.title=place(k)+' • '+titles[owner];b.setAttribute('aria-label',b.title)
  b.style.background=flags[owner];b.classList.toggle('picked',k===pick)
  })
@@ -159,9 +162,9 @@ function atlas(){
  })
  }else if(v.owner===3){
  action(body,'Claim · 10 wood',()=>{
- if(world.wood<10||!touches(pick,home)||v.owner!==3||!alive(home)||fronts.some(b=>hasSide(b,home)))return
+ if(!available(pick)||world.wood<10||!touches(pick,home)||v.owner!==3||!alive(home)||fronts.some(b=>hasSide(b,home)))return
  world.wood-=10;v.owner=home;note('Claimed '+place(pick));save();renderCouncil()
- },!!fronts.some(b=>hasSide(b,home))||!touches(pick,home)||world.wood<10)
+ },!available(pick)||!!fronts.some(b=>hasSide(b,home))||!touches(pick,home)||world.wood<10)
  }else if(v.owner===home&&!v.town){
  action(body,'Found settlement · 25 wood + 15 food',()=>{
  if(world.wood<25||world.food<15||v.owner!==home||v.town||!townSpace(pick))return

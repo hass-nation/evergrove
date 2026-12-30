@@ -6,6 +6,9 @@ const plans={
  Clinic:[20,8,{gold:1},{health:5}],Granary:[16,4,{}, {food:6}],Barracks:[25,12,{weapons:1},{guard:1}],Dock:[15,0,{}, {food:4}],
  Hall:[30,16,{}, {gold:4}],Warehouse:[15,6,{}, {wood:2,stone:2}],Library:[30,10,{gold:2},{science:8}],Road:[3,1,{},{}],Bridge:[10,4,{},{}]
 }
+Object.assign(plans,{
+ Orchard:[12,1,{}, {food:5}],Lodge:[24,5,{}, {livestock:2}],Palace:[60,50,{gold:1},{science:12,guard:1}],Watchtower:[12,10,{}, {guard:1}],Hospital:[32,18,{gold:2},{health:15}],TradingPost:[18,5,{tools:1},{gold:5}]
+})
 const activeWorks=()=>works.filter(w=>!w.wait&&land[province(w.x,w.y)]?.owner===home)
 const professions=['Farmer','Forester','Miner','Builder','Blacksmith','Merchant','Soldier','Healer','Scholar','Fisherman','Hunter','Explorer']
 function resource(k){return ['wood','food'].includes(k)?world:stores}
@@ -18,7 +21,13 @@ function applyGoods(goods,factor=1){for(let [k,n] of Object.entries(goods))chang
 function goodsText(goods){return Object.entries(goods).map(([k,v])=>v+' '+k).join(', ')}
 let blueprint=null
 world.tax??=1
+const shipments=world.shipments??=[]
 function economy(n){
+ for(let j=shipments.length-1;j>=0;j--){
+ const s=shipments[j],d=Math.hypot(s.x-270,s.y-150)
+ if(d<=45){applyGoods(s.cargo,s.level);shipments.splice(j,1)}
+ else{s.x+=45*(270-s.x)/d;s.y+=45*(150-s.y)/d}
+ }
  for(const w of works){
  if(w.wait>0&&--w.wait===0)note(w.type+' completed')
  }
@@ -26,7 +35,17 @@ function economy(n){
  for(const w of activeWorks()){
  let [,,cost,out]=plans[w.type]
  w.idle=!canPay(cost)
- if(!w.idle){applyGoods(cost,-1);applyGoods(out,w.level)}
+ if(!w.idle){
+ applyGoods(cost,-1)
+ const cargo={...out}
+ if(w.type==='Mine'){
+ let deposit=regions[province(w.x,w.y)].ore.toLowerCase()
+ cargo[deposit]=(cargo[deposit]||0)+2
+ }
+ if(w.type==='Market')cargo.gold=Math.max(2,10-Math.floor(stores.livestock/4))
+ if(w.type==='Clinic'||w.type==='Hospital')applyGoods(cargo,w.level)
+ else shipments.push({x:w.x,y:w.y,cargo,level:w.level})
+ }
  }
  for(const p of folk){
  if(p.age<18)continue
@@ -36,6 +55,8 @@ function economy(n){
  if(n%60===0){stores.gold+=Math.floor(world.tax*world.people/2);folk.forEach(p=>p.joy=range(p.joy-world.tax*5,0,100))}
 }
 function worksArt(){
+ for(const s of shipments){rect(s.x,s.y,9,6,"#83522c");rect(s.x+3,s.y,2,6,"#ffdf88")}
+
  for(const w of works){
  let {x,y,type}=w
  if(w.wait){rect(x-12,y-5,24,6,'#a77444');rect(x-12,y-9,24-2*w.wait,2,'#ffdd78');continue}

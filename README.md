@@ -24,7 +24,7 @@ Choose **Council** to visit Amberfall or Bluehaven. Both settlements grow as the
 - The family tree links grandparents, parents, siblings and children. Pick a relative to navigate or follow a villager. Older saves receive generated founding families because they lack ancestry records. As households fill, new arrivals can join unrelated parents or start a new line.
 - Locate deer, rabbits and foxes or release one for five food. Foxes hunt rabbits. Herbivores reproduce outside winter.
 
-The clock continues in Council unless paused. Save files include treaties, battles, family links and wildlife.
+Opening Council pauses the simulation. Save files include treaties, battles, family links and wildlife.
 
 ## Territorial conquest
 
@@ -51,6 +51,41 @@ Evergrove can fight Amberfall and Bluehaven simultaneously. A third battle betwe
 
 Choose a front in the command bar to follow it. **Move** lets you pick dry land on the map. The army holds that position on arrival. **Hold** defends the current area, **Retreat** regroups at Evergrove and **Attack** resumes pursuit and siege. Pause to issue orders across several fronts.
 
-Choose **Line** for a wide front, **Wedge** for a pointed advance or **Column** for a narrow march. Troops break formation for close combat. One order applies to the entire army on that front.
+Choose **Line** for a wide front, **Wedge** for a pointed advance or **Column** for a narrow march. Troops break formation for close combat. Orders affect the selected squad, or the whole front when no squad is selected.
 
 New armies include cavalry and a catapult. In **Council → Realms**, spend 18 wood on two fast cavalry or 25 wood on a catapult. Stones damage nearby enemy soldiers and deal 36 damage against fortifications.
+
+## Release guide
+
+Use **How to play** in the main menu to start the guided objectives. **New world** lets you choose two or three kingdoms, 20 or 42 playable provinces, an island or valley setting, fog, a seed and a victory objective. New worlds replace your active game. The menu provides three manual slots plus one automatic backup, stored in the current browser. The journal can export a JSON file to move between devices.
+
+| Council tab | What to try |
+| --- | --- |
+| Census and Family tree | Choose a citizen, change jobs and follow them across the map. |
+| Economy | Build a quarry or mine. Watch the shipment return to town. Build a smithy to consume iron and coal. |
+| Crown | Hold a festival to improve loyalty. Switch government for succession and income bonuses. |
+| Research | Invest science in eight fields. Each three discoveries unlock another age and a building plan. |
+| Powers | Pair portals or test how the town recovers from a flood. |
+| Military and Fleet | Build a dock and launch river ships. Check food reserves to avoid surrender. |
+| Studio | Save a PNG, hide the interface or play a local audio file. |
+| Guide | Check goals, achievement history and daily population and supply records. |
+
+The clock pauses in dialogs. Press Space to pause on the map, WASD to pan, C for Council, B for Borders, M for the minimap or H for cinematic view. After an online load on GitHub Pages, the service worker stores game files for offline visits. Saves and local music stay on the device.
+
+## Engineering and verification
+
+The game uses Canvas and plain JavaScript without a build step. Simulation, terrain, rendering, military systems, economics and UI live in separate scripts loaded in dependency order. GitHub Pages deploys the root of main. See [release history](CHANGELOG.md).
+
+For automated checks install Playwright in a test environment with Microsoft Edge available. Run these from the repository root.
+
+```sh
+node tests/controls.cjs
+node tests/release.cjs
+node tests/release.cjs https://hass-nation.github.io/evergrove/
+```
+
+The test browser uses an isolated profile. The HTTPS check also reloads with the network disabled.
+
+## Scope
+
+This release supports up to 80 villagers. Large-scale simulation, additional independent kingdoms beyond three, full civil wars and a bundled original score remain future work. The island setting uses the same province grid. The military simulation uses a river fleet and the central bridge.

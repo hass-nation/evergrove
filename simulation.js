@@ -33,6 +33,7 @@ function simulate(dt){
  const before=t
  t+=dt
  world.time=t
+ seaStep(dt)
  affairs(before,dt)
  tickSystems(before)
  if(seasonAt(before)!==season())note(seasons[season()]+' has arrived')

@@ -13,7 +13,7 @@ world.removed??=[]
 world.folk??=[]
 world.seed=Math.max(1,world.seed)
 let replacing=false;function save(){if(replacing)return;try{localStorage.evergrove1=JSON.stringify(world)}catch{$('aside').textContent='Storage unavailable • session only'}}
-const theme=$('select')
+const theme=$('header select')
 theme.selectedIndex=world.theme
 theme.onchange=()=>{document.body.dataset.theme=world.theme=theme.selectedIndex;save()}
 theme.onchange()
@@ -26,12 +26,13 @@ function resize(){
 
 }
 onresize=resize;resize()
+let frameCount=0
 let previous=performance.now(),entities=[],follow=null,left,topY
 function frame(now){
  requestAnimationFrame(frame)
  if(now-previous<(world.quiet?32:15))return
  let dt=Math.min(.15,(now-previous)/1000)*rate
- previous=now
+ frameCount++;previous=now
  if(!terrain)landscape()
  if(dt&&!document.querySelector('dialog[open]'))simulate(dt)
  trackBattle()
@@ -153,8 +154,8 @@ $('#journal').onclick=()=>{
 }
 $('#new').onclick=()=>{
  if(!confirm('Replace this saved village with a new world?'))return
- let fresh=initial();fresh.seed=1+Math.floor(Math.random()*999999);fresh.theme=world.theme;fresh.shape=$('#shape').value;fresh.fog=$('#fog').checked;fresh.seed=range(Math.floor(Number($('#seedValue').value)||fresh.seed),1,999999)
- try{localStorage.evergrove1=JSON.stringify(fresh);replacing=true;location.reload()}catch{say('Storage unavailable')}
+ let fresh=initial();fresh.seed=1+Math.floor(Math.random()*999999);fresh.size=Number($('#size').value);fresh.count=Number($('#count').value);fresh.challenge=$('#challenge').value;fresh.theme=world.theme;fresh.shape=$('#shape').value;fresh.fog=$('#fog').checked;fresh.seed=range(Math.floor(Number($('#seedValue').value)||fresh.seed),1,999999)
+ try{snapshot('Evergrove Backup');localStorage.evergrove1=JSON.stringify(fresh);replacing=true;location.reload()}catch{say('Storage unavailable')}
 }
 $('#export').onclick=()=>{
  const a=document.createElement('a')
@@ -169,7 +170,7 @@ $('#import').onchange=async e=>{
  const data=JSON.parse(await file.text())
  const valid=n=>Number.isFinite(n)&&Math.abs(n)<1e9
  const pair=a=>Array.isArray(a)&&valid(a[0])&&valid(a[1])
- if(!validExpansion(data)||![data.time,data.wood,data.food,data.seed].every(n=>valid(n)&&n>=0)||
+ if(!validExtras(data)||!validExpansion(data)||![data.time,data.wood,data.food,data.seed].every(n=>valid(n)&&n>=0)||
  ![0,1,2].includes(data.theme)||!['Rain','Clear','Snow','Drought'].includes(data.weather)||
  !Array.isArray(data.sites)||data.sites.length>2000||!data.sites.every(a=>pair(a)&&[1,2,3,4].includes(a[2]))||
  !Array.isArray(data.log)||!data.log.every(s=>typeof s==='string')||
