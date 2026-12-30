@@ -34,11 +34,23 @@ dialog button{border:1px solid var(--line)}
 #stats{white-space:pre}
 @media(max-width:900px){footer button{min-width:42px}#camera{right:5px}#camera button{width:30px;padding:5px}aside{max-width:96vw;white-space:normal}#stats{white-space:normal}}
 @media(max-height:500px){#camera{flex-direction:row;top:80px}aside{bottom:76px}footer{flex-wrap:nowrap}}
+
+#council{width:min(540px,95vw);max-height:88dvh;padding:20px}
+#council h2,#council h3{margin:0 0 6px;font-family:Georgia}
+#council section{border-left:4px solid var(--line);padding:10px 12px;background:#8882;margin:10px 0}
+#council p,#records{font-size:14px;font-weight:500}
+#council button{padding:7px 10px;margin:3px;font-weight:600}
+#council button:disabled{opacity:.48;cursor:default}
+#council select{border:1px solid var(--line);margin:10px 0}
+#council progress{display:block;width:100%;accent-color:#90c265}
+#openCouncil{position:absolute;top:94px;left:2%;padding:10px 15px}
+@media(max-width:900px){#openCouncil{top:112px;padding:7px}#council{padding:12px}}
+@media(max-height:500px){#openCouncil{top:82px}}
 </style>
 <canvas aria-label="Village map"></canvas>
 <header><div class="panel brand"><strong>🌿 Evergrove</strong></div><div class="panel" id="stats"></div>
 <div class="panel"><select aria-label="Theme"><option>Cozy Pixel Art</option><option>Modern Minimalist</option><option>Dark Fantasy</option></select></div></header>
-<aside class="panel" aria-live="polite">Select a villager or building to inspect</aside>
+<aside class="panel" aria-live="polite">Open Council to meet your neighbors</aside>
 <footer><div class="panel" id="tools"></div><div class="panel" id="speed"></div></footer>
 
 <nav class="panel" id="camera">
@@ -53,4 +65,7 @@ dialog button{border:1px solid var(--line)}
 <p>Grow to 20 villagers. Build cottages on open grass and plant fields. Each newcomer needs a free bed and 25 food in reserve, then consumes 15 food. Rain helps crops through winter.</p>
 <p>Drag to explore. Inspect a villager to follow them. Use ⌂ to return. Your village saves on this device.</p>
 <div id="entries"></div><br><button id="export">Save file</button> <button onclick="document.querySelector('#import').click()">Load file</button> <input hidden type="file" id="import" accept=".json"><button id="new">New world</button></dialog>
-<script src="./game.js?v=3"></script></html>
+<button class="panel" id="openCouncil">⚑ Council</button>
+<dialog id="council"><form method="dialog"><button style="float:right">Close</button></form>
+<h2>Village council</h2><div id="tabs"></div><div id="records"></div></dialog>
+<script src="./game.js?v=41"></script><script src="./realms.js?v=41"></script></html>

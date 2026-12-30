@@ -13,3 +13,15 @@ Grow a village from eight settlers to twenty and keep building through the seaso
 ## Run locally
 
 Open index.html, or run python -m http.server 8000 in this directory and visit http://localhost:8000. No build, dependencies, backend or keys. GitHub Pages serves the root of main.
+
+## Village council
+
+Choose **Council** to visit Amberfall or Bluehaven. Both settlements grow as they gather food. Your actions affect their relationship with Evergrove.
+
+- Gift 10 food for 20 trust. Trade opens at 40 trust. Amberfall delivers wood and Bluehaven delivers food. Trade raises trust and delivers six units every 15 simulation seconds.
+- At 70 trust, upgrade trade to an alliance for double shipments and five additional military power.
+- Declaring war breaks the treaty. Both armies begin with 30 strength. Population, allies, reinforcements and chance decide damage every five simulation seconds. Signing a truce ends combat immediately. Victory earns 20 wood and food. Defeat costs up to 20 of each. Fighting ends in peace without annexation.
+- The family tree links grandparents, parents, siblings and children. Pick a relative to navigate or follow a villager. Older saves receive generated founding families because they lack ancestry records. As households fill, new arrivals can join unrelated parents or start a new line.
+- Locate deer, rabbits and foxes or release one for five food. Foxes hunt rabbits. Herbivores reproduce outside winter.
+
+The clock continues in Council unless paused. Save files include treaties, battles, family links and wildlife.

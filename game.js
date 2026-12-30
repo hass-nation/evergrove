@@ -142,7 +142,7 @@ function landscape(){
  if(Math.abs(d-river(a))<20||Math.abs(a-road(d))<18||Math.abs(d-152)<10)continue
  if(((a-270)/160)**2+((d-145)/95)**2>1+rnd(5)/10 && rnd(5))forest.push([a,d,3,rnd(9)?rnd(2):2])
  }
- forest=forest.filter(([x,y])=>!world.removed.includes(x+','+y)&&!world.sites.some(([a,b])=>Math.abs(a-x)<27&&Math.abs(b-y)<24))
+ forest=forest.filter(([x,y])=>claimed(x,y)===-1&&!world.removed.includes(x+','+y)&&!world.sites.some(([a,b])=>Math.abs(a-x)<27&&Math.abs(b-y)<24))
  c=screen
 }
 const names='Rowan Mira Finn Ivy Ash Luna Theo Willow Robin Hazel Kai Sage'.split(' ')
@@ -184,6 +184,7 @@ function simulate(dt){
  const before=t
  t+=dt
  world.time=t
+ affairs(before,dt)
  if(seasonAt(before)!==season())note(seasons[season()]+' has arrived')
  world.folk.forEach((p,i)=>{
  if(p.wait>0){p.wait-=dt;return}
@@ -215,7 +216,7 @@ function simulate(dt){
  if(Math.floor(t/12)!==Math.floor(before/12)){
  world.food=Math.max(0,world.food-world.people)
  if(world.food>=25&&world.people<beds()&&world.people<80){
- arrive();world.people++;world.food-=15;note(world.people===20?'Milestone • 20 villagers!':world.folk.at(-1).name+' moved in')
+ arrive();assignFamily(world.people);world.people++;world.food-=15;note(world.people===20?'Milestone • 20 villagers!':world.folk.at(-1).name+' moved in')
  }else if(!world.food)note('Food is low • plant wheat or call rain')
  }
  if(Math.floor(t/5)!==Math.floor(before/5))save()
@@ -238,13 +239,16 @@ function frame(now){
  let x=-230+(i*97+t*6)%1000
  if(Math.abs(x-275)>15)rect(x,river(x)+Math.sin(i)*9,4,1,'#b2f9e1')
  }
- entities=[...forest,...world.sites,...world.folk.map((p,i)=>[Math.round(p.x),Math.round(p.y),0,i])]
+ drawRealms()
+ entities=[...world.animals.map((a,i)=>[Math.round(a.x),Math.round(a.y),5,i]),...forest,...world.sites,...world.folk.map((p,i)=>[Math.round(p.x),Math.round(p.y),0,i])]
  .filter(([x,y])=>x>left-24&&x<left+W+24&&y>topY-8&&y<topY+H+55).sort((a,b)=>a[1]-b[1])
  for(let [x,y,k,i] of entities){
  if(k===3)tree(x,y,season()===2?2:i||0)
+ else if(k===5)drawAnimal(x,y,i)
  else if(k)house(x,y,k)
  else person(x,y,i)
  }
+ drawConvoys()
  let night=Math.max(0,-Math.cos(t*Math.PI/30))*.46
  rect(left,topY,W,H,['#0000','#ffbe3918','#ed643520','#def6ff60'][season()])
  rect(left,topY,W,H,'rgba(20,24,72,'+night+')')
@@ -269,10 +273,12 @@ buttons('#tools',['<i>⌖</i>Inspect','<i>🏡</i>Build','<i>🌾</i>Farm','<i>�
 buttons('#speed',['Ⅱ','1×','2×','5×'],1,i=>rate=[0,1,2,5][i])
 function tap(x,y){
  follow=null
+ if(claimed(x,y)>=0){if(!mode)council();else say("Foreign territory • open Council");return}
  if(!mode){
- let hit=entities.slice().reverse().find(([a,b,k])=>Math.abs(a-x)<(k?16:7)&&y<=b+3&&y>b-[18,32,24,33,52][k])
+ let hit=entities.slice().reverse().find(([a,b,k])=>Math.abs(a-x)<(k?16:7)&&y<=b+3&&y>b-[18,32,24,33,52,18][k])
  if(!hit)return say(hints[0])
  let [,,k,i]=hit
+ if(k===5)return say(world.animals[i].kind+" · wild animal")
  if(!k){follow=world.folk[i];return}
  return say(['','Cottage • 2 beds','Wheat field • rain boosts harvests','Woodland tree','Windmill • village landmark'][k])
  }
@@ -343,7 +349,7 @@ $('#import').onchange=async e=>{
  const data=JSON.parse(await file.text())
  const valid=n=>Number.isFinite(n)&&Math.abs(n)<1e9
  const pair=a=>Array.isArray(a)&&valid(a[0])&&valid(a[1])
- if(![data.time,data.wood,data.food,data.seed].every(n=>valid(n)&&n>=0)||
+ if(!validExpansion(data)||![data.time,data.wood,data.food,data.seed].every(n=>valid(n)&&n>=0)||
  ![0,1,2].includes(data.theme)||!['Rain','Clear'].includes(data.weather)||
  !Array.isArray(data.sites)||data.sites.length>2000||!data.sites.every(a=>pair(a)&&[1,2,3,4].includes(a[2]))||
  !Array.isArray(data.log)||!data.log.every(s=>typeof s==='string')||
@@ -357,5 +363,3 @@ $('#import').onchange=async e=>{
  e.target.value=''
 }
 addEventListener('pagehide',save)
-requestAnimationFrame(frame)
-
