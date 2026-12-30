@@ -6,7 +6,7 @@ world.fronts=fronts
 delete world.battle
 const hasSide=(b,i)=>b.a===i||b.b===i
 const war=(i,j=home)=>fronts.find(b=>hasSide(b,i)&&hasSide(b,j))
-const locked=k=>fronts.some(b=>Object.values(b.targets).includes(k))
+const locked=k=>court.revolt?.k===k||fronts.some(b=>Object.values(b.targets).includes(k))
 const ranks=(b,i)=>b?.units.filter(u=>u.side===i&&u.hp>0)||[]
 const maxHP=u=>u.role==="Heavy infantry"?42:u.role==="Ram"?45:u.engine?30:u.horse?34:u.bow?13:23
 const forms=['Line','Wedge','Column']

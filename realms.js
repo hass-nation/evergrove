@@ -243,6 +243,7 @@ function renderCouncil(){
  }
 }
 $('#openCouncil').onclick=()=>{
+ if(court.revolt){council(6);return}
  if(follow){selected=folk.indexOf(follow);council(1)}else council()
 }
 ;['Realms','Family tree','Animals'].forEach((label,i)=>action($('#tabs'),label,()=>council(i)))

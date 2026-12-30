@@ -33,6 +33,7 @@ function simulate(dt){
  const before=t
  t+=dt
  world.time=t
+ rebelStep(dt)
  seaStep(dt)
  affairs(before,dt)
  tickSystems(before)

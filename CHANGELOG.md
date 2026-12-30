@@ -21,3 +21,5 @@ Cinematic view, photo exports, seasonal particles, night lighting and playback o
 
 ## 10 · Release candidate
 Three save slots, rotating backup, challenge goals, in-game guide, achievement history, end screens, offline cache, river combat and additional infantry. Added a choice of 20 or 42 playable provinces and two or three kingdoms. Automated checks cover menu navigation, fleet combat, production and recovery.
+### Rebellion update
+Added a 30-second negotiation period, local defenders, reinforcement orders, and on-map civil battles before secession.

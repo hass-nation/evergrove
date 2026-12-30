@@ -76,6 +76,7 @@ function validExtras(d){
  if(d.shipments&&!d.shipments.every(s=>s.cargo&&[s.x,s.y,s.level].every(Number.isFinite)&&Object.keys(s.cargo).every(k=>Object.hasOwn(stores,k)||["guard","food","wood"].includes(k))))return false
  if(d.fleet&&!d.fleet.every(s=>[0,1,2].includes(s.side)&&[s.x,s.hp,s.cd].every(Number.isFinite)))return false
  if(d.works&&!d.works.every(w=>Object.hasOwn(plans,w.type)&&[w.x,w.y,w.wait,w.level].every(Number.isFinite)))return false
+ if(d.court?.revolt&&(!Array.isArray(d.court.revolt.units)||!Array.isArray(d.court.revolt.shots)||!land[d.court.revolt.k]))return false
  if(d.court&&(!Array.isArray(d.court.history)||!Array.isArray(d.court.pacts)||!Array.isArray(d.court.vassals)||!d.folk[d.court.leader]))return false
  if(d.research&&(!ages[d.research.age]||typeof d.research.levels!=='object'||!d.research.levels))return false
  if(d.stats&&!d.stats.every(Array.isArray))return false

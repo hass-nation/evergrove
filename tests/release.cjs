@@ -71,6 +71,19 @@ const {chromium}=require('playwright'),assert=require('node:assert')
  await p.click('#play')
  await p.waitForSelector('#stats:not(:empty)')
  assert.equal(await p.evaluate(()=>validLand(world)&&!alive(1)&&world.size===20&&world.fog&&world.seed===543&&world.shape==='Islands'),true)
+ await p.evaluate(()=>uprising(16))
+ await p.click('#openCouncil')
+ await p.locator('button:has-text("Negotiate")').click()
+ await p.click('#council form button')
+ assert.equal(await p.evaluate(()=>court.revolt===null&&world.tax===0),true)
+ await p.evaluate(()=>{
+ uprising(16)
+ court.revolt.deadline=t
+ for(let j=0;j<1000&&court.revolt;j++)rebelStep(.08)
+ if(court.revolt||!validLand(world))throw Error('Revolt stuck')
+ })
+ console.log('Rebellion and tax negotiation passed')
+
  if(process.argv[2]){
  await p.evaluate(()=>navigator.serviceWorker.ready)
  await p.context().setOffline(true);await p.reload()
@@ -81,4 +94,3 @@ const {chromium}=require('playwright'),assert=require('node:assert')
  console.log('Release test passed')
  }finally{await b.close()}
 })()
-

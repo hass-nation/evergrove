@@ -63,7 +63,7 @@ Use **How to play** in the main menu to start the guided objectives. **New world
 | --- | --- |
 | Census and Family tree | Choose a citizen, change jobs and follow them across the map. |
 | Economy | Build a quarry or mine. Watch the shipment return to town. Build a smithy to consume iron and coal. |
-| Crown | Hold a festival to improve loyalty. Switch government for succession and income bonuses. |
+| Crown | Hold a festival to improve loyalty. Switch government for succession and income bonuses. When unrest starts, open Crown to negotiate a tax holiday or reinforce the local garrison before rebels attack. |
 | Research | Invest science in eight fields. Each three discoveries unlock another age and a building plan. |
 | Powers | Pair portals or test how the town recovers from a flood. |
 | Military and Fleet | Build a dock and launch river ships. Check food reserves to avoid surrender. |
@@ -88,4 +88,4 @@ The test browser uses an isolated profile. The HTTPS check also reloads with the
 
 ## Scope
 
-This release supports up to 80 villagers. Large-scale simulation, additional independent kingdoms beyond three, full civil wars and a bundled original score remain future work. The island setting uses the same province grid. The military simulation uses a river fleet and the central bridge.
+This release supports up to 80 villagers. Large-scale simulation, additional independent kingdoms beyond three, persistent rebel kingdoms and a bundled original score remain future work. The island setting uses the same province grid. The military simulation uses a river fleet and the central bridge.
