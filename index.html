@@ -62,14 +62,14 @@ dialog button{border:1px solid var(--line)}
 @media(max-height:500px){#battle{top:130px;max-width:65vw}}
 </style>
 <section hidden id="battle" aria-label="Army commands"></section><canvas aria-label="Village map"></canvas>
-<header><div class="panel brand"><strong>🌿 Evergrove</strong></div><div class="panel" id="stats"></div>
+<header><div class="panel brand"><button id="menu"><strong>Evergrove</strong> ☰</button></div><div class="panel" id="stats"></div>
 <div class="panel"><select aria-label="Theme"><option>Cozy Pixel Art</option><option>Modern Minimalist</option><option>Dark Fantasy</option></select></div></header>
 <aside class="panel" aria-live="polite">Open Council to meet your neighbors</aside>
 <footer><div class="panel" id="tools"></div><div class="panel" id="speed"></div></footer>
 
 <nav class="panel" id="camera">
 <button id="journal" title="Village journal and help">☰</button>
-<button id="rain" title="Toggle rain">🌦</button>
+<button id="rain" title="Toggle rain">☂</button>
 <button id="plus" title="Zoom in">+</button>
 <button id="minus" title="Zoom out">−</button>
 <button id="home" title="Center village">⌂</button>
@@ -82,4 +82,10 @@ dialog button{border:1px solid var(--line)}
 <button class="panel" id="map">◇ Borders</button><button class="panel" id="openCouncil">⚑ Council</button>
 <dialog id="council"><form method="dialog"><button style="float:right">Close</button></form>
 <h2>Village council</h2><div id="tabs"></div><div id="records"></div></dialog>
-<script src="./game.js?v=7"></script><script src="./realms.js?v=7"></script><script src="./borders.js?v=7"></script><script src="./warfare.js?v=7"></script></html>
+<canvas width="154" height="96" id="mini" aria-label="Minimap"></canvas>
+<dialog id="start"><div class="crest">♜</div><h1>Evergrove</h1><p>Build a home. Lead a kingdom.</p>
+<button class="on" id="play">Enter world</button> <button id="settings">Settings</button>
+<div id="prefs" hidden><p><label><input type="checkbox" id="contrast"> High contrast</label> <label><input type="checkbox" id="motion"> Reduce motion</label></p>
+<p>Space pauses · WASD pans · C opens Council · B opens Borders · M toggles map · Esc closes menus</p></div></dialog>
+<link rel="stylesheet" href="./ui.css">
+<script src="./game.js?v=p1"></script><script src="./renderer.js?v=p1"></script><script src="./simulation.js?v=p1"></script><script src="./realms.js?v=p1"></script><script src="./borders.js?v=p1"></script><script src="./warfare.js?v=p1"></script><script src="./ui.js?v=p1"></script></html>

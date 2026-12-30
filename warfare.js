@@ -396,5 +396,4 @@ if(!world.fortified){
  for(const k of [9,11])if(land[k].owner<2)land[k].wall=80
  world.fortified=true
 }
-save()
-requestAnimationFrame(frame)
+
