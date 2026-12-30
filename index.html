@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evergrove • Tiny Civilization</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;--bg:#213e36;--ink:#fff6d5;--line:#caa56a;--gold:#ffdb86;--r:11px;color:var(--ink);font:600 15px system-ui;background:#73ad67}
+body[data-theme="1"]{--bg:#fffffff2;--ink:#203844;--line:#fff;--gold:#77dfcc;--r:24px}
+body[data-theme="2"]{--bg:#21192d;--ink:#f9e4bf;--line:#ae8250;--gold:#eab978;--r:2px}
+canvas{display:block;width:100vw;height:100dvh;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+[data-theme="2"] canvas{filter:hue-rotate(100deg) saturate(.68) brightness(.61)}
+[data-theme="1"] canvas{filter:saturate(.84) brightness(1.11)}
+header,footer,aside{position:absolute;display:flex;gap:12px;align-items:center;left:50%;transform:translateX(-50%);white-space:nowrap}
+header{top:18px;width:96%;justify-content:space-between}
+footer{bottom:22px}
+aside{bottom:106px;font-size:13px}
+.panel{background:var(--bg);border:2px solid var(--line);border-radius:var(--r);box-shadow:0 3px 0 #29251799,0 6px 20px #15261630,inset 0 0 0 3px #0001;padding:7px;display:flex;align-items:center;gap:4px}
+strong{font: bold 24px Georgia;letter-spacing:-1px}
+button,select{font:inherit;background:transparent;color:inherit;border:0;padding:9px;cursor:pointer;border-radius:calc(var(--r)*.7)}
+option{background:var(--bg);color:var(--ink)}
+button:hover,select:hover{background:#aaa4}
+button.on{background:var(--gold);color:#29392e}
+footer button{min-width:68px;font-size:12px}
+i{display:block;font:24px Georgia;margin-bottom:3px}
+#stats,.brand,aside.panel{padding:13px 17px;gap:16px}
+#stats{font-variant-numeric:tabular-nums}
+@media(max-width:900px){header,footer{flex-wrap:wrap;justify-content:center;gap:6px;width:100%}header{top:6px}#stats{order:3;font-size:12px;padding:8px;gap:9px}.brand{padding:7px}strong{font-size:18px}select{font-size:12px;padding:4px}footer{bottom:8px}footer button{min-width:48px;padding:5px}aside{bottom:140px}aside.panel{padding:9px;font-size:11px}}
+</style>
+<canvas aria-label="Village map"></canvas>
+<header><div class="panel brand"><strong>🌿 Evergrove</strong></div><div class="panel" id="stats"></div>
+<div class="panel"><select aria-label="Theme"><option>Cozy Pixel Art</option><option>Modern Minimalist</option><option>Dark Fantasy</option></select></div></header>
+<aside class="panel" aria-live="polite">Select a villager or building to inspect</aside>
+<footer><div class="panel" id="tools"></div><div class="panel" id="speed"></div></footer>
+<script src="./game.js"></script></html>
