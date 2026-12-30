@@ -7,7 +7,7 @@ body{margin:0;--bg:#213e36;--ink:#fff6d5;--line:#caa56a;--gold:#ffdb86;--r:11px;
 body[data-theme="1"]{--bg:#fffffff2;--ink:#203844;--line:#fff;--gold:#77dfcc;--r:24px}
 body[data-theme="2"]{--bg:#21192d;--ink:#f9e4bf;--line:#ae8250;--gold:#eab978;--r:2px}
 canvas{display:block;width:100vw;height:100dvh;image-rendering:pixelated;cursor:crosshair;touch-action:none}
-[data-theme="2"] canvas{filter:hue-rotate(100deg) saturate(.68) brightness(.61)}
+[data-theme="2"] canvas{filter:saturate(.77) brightness(.87)}
 [data-theme="1"] canvas{filter:saturate(.84) brightness(1.11)}
 header,footer,aside{position:absolute;display:flex;gap:12px;align-items:center;left:50%;transform:translateX(-50%);white-space:nowrap}
 header{top:18px;width:96%;justify-content:space-between}
@@ -24,10 +24,33 @@ i{display:block;font:24px Georgia;margin-bottom:3px}
 #stats,.brand,aside.panel{padding:13px 17px;gap:16px}
 #stats{font-variant-numeric:tabular-nums}
 @media(max-width:900px){header,footer{flex-wrap:wrap;justify-content:center;gap:6px;width:100%}header{top:6px}#stats{order:3;font-size:12px;padding:8px;gap:9px}.brand{padding:7px}strong{font-size:18px}select{font-size:12px;padding:4px}footer{bottom:8px}footer button{min-width:48px;padding:5px}aside{bottom:140px}aside.panel{padding:9px;font-size:11px}}
+
+#camera{position:absolute;right:2%;top:28%;flex-direction:column}
+#camera button{width:40px;font-size:19px}
+dialog{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:var(--r);width:min(420px,92vw);line-height:1.6}
+dialog::backdrop{background:#14272488}
+#entries{white-space:pre-line;max-height:25vh;overflow:auto;font-weight:400}
+dialog button{border:1px solid var(--line)}
+#stats{white-space:pre}
+@media(max-width:900px){footer button{min-width:42px}#camera{right:5px}#camera button{width:30px;padding:5px}aside{max-width:96vw;white-space:normal}#stats{white-space:normal}}
+@media(max-height:500px){#camera{flex-direction:row;top:80px}aside{bottom:76px}footer{flex-wrap:nowrap}}
 </style>
 <canvas aria-label="Village map"></canvas>
 <header><div class="panel brand"><strong>🌿 Evergrove</strong></div><div class="panel" id="stats"></div>
 <div class="panel"><select aria-label="Theme"><option>Cozy Pixel Art</option><option>Modern Minimalist</option><option>Dark Fantasy</option></select></div></header>
 <aside class="panel" aria-live="polite">Select a villager or building to inspect</aside>
 <footer><div class="panel" id="tools"></div><div class="panel" id="speed"></div></footer>
-<script src="./game.js"></script></html>
+
+<nav class="panel" id="camera">
+<button id="journal" title="Village journal and help">☰</button>
+<button id="rain" title="Toggle rain">🌦</button>
+<button id="plus" title="Zoom in">+</button>
+<button id="minus" title="Zoom out">−</button>
+<button id="home" title="Center village">⌂</button>
+</nav>
+<dialog><form method="dialog"><button style="float:right">Close</button></form>
+<h2>Village journal</h2><div id="summary"></div>
+<p>Grow to 20 villagers. Build cottages on open grass and plant fields. Each newcomer needs a free bed and 25 food in reserve, then consumes 15 food. Rain helps crops through winter.</p>
+<p>Drag to explore. Inspect a villager to follow them. Use ⌂ to return. Your village saves on this device.</p>
+<div id="entries"></div><br><button id="export">Save file</button> <button onclick="document.querySelector('#import').click()">Load file</button> <input hidden type="file" id="import" accept=".json"><button id="new">New world</button></dialog>
+<script src="./game.js?v=3"></script></html>
