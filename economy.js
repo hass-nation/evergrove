@@ -65,6 +65,7 @@ chapter('Economy',()=>{
  node('h3','Construction')
  node('p','Select a plan, then click your land. Finished buildings produce every 15 seconds.')
  for(const [type,[wood,stone,cost,out]] of Object.entries(plans)){
+ if(inventions.indexOf(type)>research.age)continue
  const line=node('div','')
  action(line,type+' · '+wood+' wood + '+stone+' stone',()=>{resetTools();blueprint=type;chronicle.close();say('Place '+type+' • Inspect cancels')},!canPay({wood,stone}))
  node('small',(goodsText(cost)?goodsText(cost)+' → ':'')+goodsText(out),line)

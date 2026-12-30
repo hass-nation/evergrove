@@ -216,7 +216,7 @@ function battleStep(b,dt){
  b.shots.push({stone:true,x:u.x,y:u.y-12,to:opponents.length?b.units.indexOf(target):-1,k,aim:opponents.length?null:gate,damage:opponents.length?9:36,flight:Math.max(.45,d/65),age:0})
  }else if(opponents.length){
  if(u.bow)arrow(b,u,target,4)
- else hits.push([target,(u.horse?8:5)+(u.xp>=3?2:0)])
+ else hits.push([target,(u.horse?8:5)+(our?level("Military"):0)+(u.xp>=3?2:0)])
  }else strikeFort(fort,u.bow?1:5)
  }
  if(ordered&&settled)b.order='Hold'
@@ -241,7 +241,7 @@ function warfare(dt){
 function buildDefense(k,type){
  const price=type==='keep'?40:20
  if(land[k].owner!==home||world.wood<price||land[k][type]||locked(k))return
- world.wood-=price;land[k][type]=type==='keep'?120:80
+ world.wood-=price;land[k][type]=(type==='keep'?120:80)+level('Architecture')*8
  note(place(k)+' • '+(type==='keep'?'castle raised':'walls completed'))
  save();renderCouncil()
 }
@@ -357,7 +357,7 @@ function drawDefense(k){
  rect(x-4,y+2,9,9,'#684238')
  }
  if(v.keep||v.wall){
- rect(x-16,y+13,32,3,'#362d29');rect(x-16,y+13,32*((v.keep||0)+(v.wall||0))/((v.keep?120:0)+(v.wall?80:0)),2,flags[v.owner])
+ rect(x-16,y+13,32,3,'#362d29');rect(x-16,y+13,Math.min(32,32*((v.keep||0)+(v.wall||0))/((v.keep?120:0)+(v.wall?80:0))),2,flags[v.owner])
  }
 }
 function drawMilitary(){

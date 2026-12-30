@@ -48,7 +48,7 @@ function simulate(dt){
  let side=south(x,y)?1:-1
  x=275;y=river(275)+(p.stage===1?-side:side)*22
  }
- let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),step=dt*(p.health>40?15:9)*(works.some(w=>w.type==="Road"&&Math.hypot(w.x-p.x,w.y-p.y)<22)?2:1)
+ let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy),step=dt*(1+level("Transportation")*.12)*(p.health>40?15:9)*(works.some(w=>w.type==="Road"&&Math.hypot(w.x-p.x,w.y-p.y)<22)?2:1)
  if(d>step){
  p.x+=dx*step/d;p.y+=dy*step/d
  if(!p.stage&&Math.abs(p.x-275)>11&&Math.abs(y-river(x))>16){
@@ -63,7 +63,7 @@ function simulate(dt){
  p.energy-=p.trait==="Patient"?9:12;p.skill++;p.pack=Math.min(5,p.pack+1)
  if(p.action==='Working')p.skill++
  else if(p.action==='Gathering wood')world.wood+=2
- else world.food+=p.action==='Foraging'?1:Math.max(1,Math.min(5,sites(2).length)+(world.weather==='Rain'?2:0)-(season()===3?2:0))
+ else world.food+=p.action==='Foraging'?1:Math.max(1,level("Agriculture")+Math.min(5,sites(2).length)+(world.weather==='Rain'?2:0)-(season()===3?2:0))
  }
  p.wait=3;p.goal=null
  })

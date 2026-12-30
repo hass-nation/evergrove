@@ -12,3 +12,5 @@ Added jobs, seventeen construction plans, production cycles, taxes, building upg
 Loyalty, secession, government choices, peace agreements, tribute and political history.
 ## 6 · Military orders and patrols
 Squad selectors, shift drag, right click movement, patrols, veteran bonuses and battle reports.
+## 7 · Ages and discoveries
+Six ages, eight research paths, new production buildings and combat, harvesting and movement bonuses.
